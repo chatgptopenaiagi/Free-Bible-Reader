@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--evidence", required=True)
+    parser.add_argument("--standard", action="store_true", help="Include only essential Scripture packs")
     args = parser.parse_args()
     bundle, output, evidence = map(lambda v: Path(v).resolve(), (args.bundle, args.output, args.evidence))
     if not bundle.is_relative_to(ROOT / "dist") or not output.is_relative_to(ROOT / "dist"):
@@ -38,7 +39,9 @@ def main():
         path = (bundle / item["relative_path"]).resolve()
         if not path.is_relative_to(bundle) or path.is_symlink() or digest(path) != item["sha256"]:
             raise ValueError("BUNDLE_MANIFEST_MISMATCH")
-        files[path.relative_to(bundle).as_posix()] = path
+        name=path.relative_to(bundle).as_posix()
+        if not (args.standard and name.startswith('_internal/data/packs/extended/')):
+            files[name] = path
     for path in [ROOT / "LICENSE", ROOT / "THIRD-PARTY-NOTICES.md", *sorted((ROOT / "licenses").rglob("*"))]:
         if path.is_file():
             files[path.relative_to(ROOT).as_posix()] = path

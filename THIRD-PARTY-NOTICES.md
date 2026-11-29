@@ -51,3 +51,9 @@ Document libraries and embedded font notices are recorded in [studio-documents-N
 ## Redistribution
 
 Keep this document and the applicable files in `licenses/` with redistributed packages. Attribute the named dataset creators, retain their source links and indicate changes when distributing derived CC BY material. Consult the relevant upstream notices for the electronic TSK source layer and for translation-specific territorial terms. Third-party copyright holders retain their rights; no additional rights are asserted by FREE BIBLE READER.
+
+## Scripture library, version 0.3.2
+
+The eighteen additional editions are public-domain texts distributed by eBible.org. Their individual download URLs, source XML hashes and titles are recorded in `scriptures/sources.json`. The upstream archive notices accompany the compressed source XML under `scriptures/sources/`. Each installed SQLite edition also contains its source, script, rights, and coverage information. The converter maps book codes and builds indexes. It preserves the source words, including original accents and trailing spaces.
+
+The optional RomCor 2.1 module comes directly from CrossWire when the reader chooses Install. The original Cornilescu translation is credited to BFBS (1924), and the Romanian revision to SBIR (2010, 2014) with BFBS approval. Distribution permission for that module is specific to CrossWire. The installer, portable ZIP and public source snapshots contain no RomCor text. [CrossWire distribution record](https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=RomCor)

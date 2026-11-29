@@ -38,5 +38,6 @@
   "search.searchSaved": "Suche im persönlichen Arbeitsbereich gespeichert.",
   "search.saveSelected": "Ausgewählte Ergebnisse speichern",
   "search.exportSelected": "Ausgewählte Ergebnisse exportieren",
-  "search.selectionShortened": "Nur die ersten 200 Zeichen wurden vorausgefüllt. Prüfen oder bearbeiten Sie die Abfrage vor der Suche; die ursprüngliche Auswahl bleibt unverändert."
+  "search.selectionShortened": "Nur die ersten 200 Zeichen wurden vorausgefüllt. Prüfen oder bearbeiten Sie die Abfrage vor der Suche; die ursprüngliche Auswahl bleibt unverändert.",
+  "search.deuterocanon": "Deuterokanonisch / weitere"
 }

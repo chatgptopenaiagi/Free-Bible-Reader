@@ -34,11 +34,14 @@ class PersonalLibraryTests(unittest.TestCase):
         job=library.run_import(job['id'],1);self.assertEqual((job['cursor'],job['inserted']),(1,1));library.cancel_import(job['id']);self.assertEqual(library.run_import(job['id'])['status'],'CANCELLED');library.resume_import(job['id'])
         job=library.run_import(job['id'],10);self.assertEqual((job['cursor'],job['inserted'],job['status']),(4,4,'COMPLETE'));self.assertEqual(len(library.chapter(job['edition_id'],'John',3)['verses']),4)
     def test_failed_batch_does_not_advance_cursor(self):
-        # First preview must be valid; invalid data beyond its bounded sample is
-        # encountered only during an actual later batch.
-        p=self.source([self.row(i) for i in range(1,10)]+[self.row(10,text=7)],'bad.jsonl');info=library.inspect_source(p);job=library.create_import(info['inspection_id'],self.mapping,{'name':'x'},confirmed=True)
+        bad=library.inspect_source(self.source([self.row(i) for i in range(1,10)]+[self.row(10,text=7)],'bad.jsonl'))
+        with self.assertRaisesRegex(ValueError,'INVALID_TEXT'):
+            library.preview_import(bad['inspection_id'],self.mapping)
+        # A duplicate across a committed batch and the final batch is caught before publication.
+        info=library.inspect_source(self.source([self.row(i) for i in range(1,10)]+[self.row(10,verse='1')],'duplicates.jsonl'))
+        job=library.create_import(info['inspection_id'],self.mapping,{'name':'x'},confirmed=True)
         job=library.run_import(job['id'],9)
-        with self.assertRaisesRegex(ValueError,'INVALID_TEXT'):library.run_import(job['id'],10)
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_NATIVE_REFERENCE'):library.run_import(job['id'],10)
         job=library.import_status(job['id']);self.assertEqual((job['cursor'],job['inserted'],job['status']),(9,9,'FAILED'));self.assertNotIn(job['edition_id'],{e['id'] for e in library.list_editions()})
     def test_native_ranges_suffixes_and_noncontinuous_chapters(self):
         job=self.import_([self.row(1,chapter='Prologue',verse='a'),self.row(2,chapter='1',verse='1-2'),self.row(3,chapter='3',verse='3a')])

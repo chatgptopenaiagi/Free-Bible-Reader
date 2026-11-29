@@ -1,7 +1,7 @@
 """FREE BIBLE READER: local-only desktop launcher and portable HTTP application."""
 from __future__ import annotations
 import argparse,contextlib,json,os,pathlib,socket,sys,threading,time,urllib.parse,urllib.request,webbrowser
-VERSION='0.3.0'
+VERSION='0.3.2'
 _PROFILE_DIRECTORY=None
 ROOT=pathlib.Path(getattr(sys,'_MEIPASS',pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0,str(ROOT))
@@ -19,6 +19,11 @@ def self_test():
     from reader.service import catalog,chapter,search
     checks={'three_english_editions':{'web','kjv','bsb'}.issubset({e['id'] for e in catalog()['editions']}),'books66':len(catalog()['books'])==66,'john3_36verses':len(chapter('web','John',3)['verses'])==36,'real_john3_16':'God so loved' in chapter('web','John',3)['verses'][15]['text'],'search':any(x['reference']=='John.3.16' for x in search('"God so loved"')['results']),'last_book':chapter('web','Rev',22)['next'] is None,'static_frontend':(ROOT/'workbench/index.html').is_file(),'ui_core':(ROOT/'ui-core/index.js').is_file()}
     checks['romanian_new_testament']=len(catalog('ronbl')['books'])==27 and len(chapter('ronbl','John',3)['verses'])==36
+    if (ROOT/'data/packs/standard').is_dir():
+        editions={e['id'] for e in catalog()['editions']}
+        checks['essential_scripture_packs']={'deu1912','engDRA'}<=editions and bool(chapter('engDRA','Tob',1)['verses'])
+        if (ROOT/'data/packs/extended').is_dir():
+            checks['complete_scripture_library']=len(editions)>=22 and bool(chapter('grcbrent','3Macc',1)['verses'])
     try:
         from bridge import hub
         answer=hub.query({'reference':'John 1:1','engine':'all','edition_id':'crossreferences:KJV','limit':1})
@@ -60,6 +65,12 @@ def main():
         from studio.piper_worker import main as worker
         return worker(sys.argv[index+1])
     parser=argparse.ArgumentParser();parser.add_argument('--headless',action='store_true');parser.add_argument('--no-browser',action='store_true');parser.add_argument('--port',type=int,default=0);parser.add_argument('--state-file');parser.add_argument('--self-test',action='store_true');parser.add_argument('--self-test-output');parser.add_argument('--profile-dir',help='Independent local settings and personal-library profile');args=parser.parse_args()
+    sources=ROOT/'scriptures/sources.json'
+    if not getattr(sys,'frozen',False) and sources.is_file():
+        installed={p.stem for p in (ROOT/'data/packs').glob('*/*.sqlite')}
+        if any(r['translationId'] not in installed for r in json.loads(sources.read_text('utf-8'))):
+            from tools.build_scripture_library import build
+            build(ROOT/'data/packs')
     if args.profile_dir:
         global _PROFILE_DIRECTORY
         _PROFILE_DIRECTORY=pathlib.Path(args.profile_dir).expanduser().resolve()

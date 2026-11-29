@@ -17,7 +17,7 @@ MAX_BLOCKS = 1000
 MAX_TOTAL_CHARS = 500_000
 MAX_ARTIFACT_BYTES = 30_000_000
 SHAPES = frozenset({"selection", "verses", "chapter", "multichapter", "searchcomparison", "collection", "notes"})
-MIMES = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+MIMES = {"txt":"text/plain; charset=utf-8", "pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 _FONT_LOCK = threading.Lock()
 _renderer = None
 
@@ -121,7 +121,7 @@ def _request(payload):
         raise DocumentError("INVALID_EXPORT", "Unknown export request fields.")
     output_format, shape = payload.get("format"), payload.get("shape", "selection")
     if output_format not in MIMES or shape not in SHAPES:
-        raise DocumentError("INVALID_EXPORT", "Choose PDF/DOCX and a supported export shape.")
+        raise DocumentError("INVALID_EXPORT", "Choose TXT, PDF or DOCX and a supported export shape.")
     blocks = _blocks(payload.get("blocks", []))
     notes_input = payload.get("notes", [])
     if not isinstance(notes_input, list):
@@ -359,7 +359,15 @@ def _summary(row, *, details=False):
 def create_export(payload):
     request = _request(payload)
     try:
-        raw, rendering = _renderer(request) if _renderer is not None else (_pdf(request) if request["format"] == "pdf" else _docx(request))
+        if request["format"]=="txt":
+            settings=request["settings"]
+            parts=[request["title"]]
+            for block in request["blocks"]+(request["notes"] if settings["include_notes"] else []):
+                label=" · ".join(x for x in (block["reference"] if settings["include_references"] else "",block["label"] if settings["include_source_labels"] else "") if x)
+                parts.append((label+"\n" if label else "")+block["text"])
+            raw,rendering=("\n\n".join(parts)+"\n").encode("utf-8"),{"format":"unicode-text"}
+        else:
+            raw, rendering = _renderer(request) if _renderer is not None else (_pdf(request) if request["format"] == "pdf" else _docx(request))
     except ImportError as error:
         raise DocumentError("EXPORT_UNAVAILABLE", "This application package lacks a required document component.", status=503) from error
     if not raw or len(raw) > MAX_ARTIFACT_BYTES:

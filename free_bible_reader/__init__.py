@@ -2,5 +2,5 @@
 
 Importing this package does not open databases, create a profile or start a server.
 """
-__version__ = "0.3.0"
+__version__ = "0.3.2"
 

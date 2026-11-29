@@ -1,3 +1,4 @@
+import {scriptureLibrary} from './scripture-library.js';
 import {createCommon,node} from './common.js';
 import {captureSelection,selectedOrCurrent,verseBlock} from './selection.js';
 import {createLibrary} from './library.js';
@@ -31,6 +32,7 @@ export async function createStudio({reader,core,translator,layout,research}){
   personal=await createWorkspaceStudio(common,{reader,getSelection:currentSelection,onExport:value=>exporter.open(normalized(value))});
   search=createAdvancedSearch(common,{reader,onSave:value=>personal.saveCollection(normalized(value)),onExport:value=>exporter.open(normalized(value)),onCompare:tools.compare});
   const library=createLibrary(common,{reader,onImport:async()=>{held=null;await reader.refresh();renderLanguage();}});
+  scriptureLibrary(common,reader,library,translator);
   audio=await createAudioStudio(common,{reader,getSelection:currentSelection});
   const settings=()=>document.getElementById('settings-open').click();
   const guide=common.dialog('action.guide',{id:'studio-guide-dialog'});
@@ -65,7 +67,7 @@ export async function createStudio({reader,core,translator,layout,research}){
   function renderLanguage(){const cat=reader.getCatalog();if(!cat)return;const previous=languageField.input.value;const names={en:'English',ro:'Română',de:'Deutsch'};const values=[...new Set(cat.editions.map(e=>canonicalLanguage(e.language)))];common.options(languageField.input,[['all',common.t('core.allLanguages')],...values.map(v=>[v,names[v]||v])],values.includes(previous)?previous:'all');filterTranslation();}
   function filterTranslation(){const cat=reader.getCatalog();if(!cat)return;for(const option of document.getElementById('reader-edition').options){const edition=cat.editions.find(e=>e.id===option.value);option.hidden=languageField.input.value!=='all'&&canonicalLanguage(edition?.language)!==languageField.input.value;}editionNote.hidden=reader.getCurrent()?.edition.id!=='ronbl';}
   languageField.input.addEventListener('change',async()=>{filterTranslation();const cat=reader.getCatalog(),selected=reader.getCurrent();if(languageField.input.value!=='all'&&canonicalLanguage(selected?.edition.language)!==languageField.input.value){const ed=cat.editions.find(e=>canonicalLanguage(e.language)===languageField.input.value);if(ed)await reader.open({...reader.getPosition(),edition:ed.id});}filterTranslation();});
-  document.addEventListener('reader:chapter',()=>{const current=reader.getCurrent(),key=current?.edition.id+'|'+current?.book+'|'+current?.chapter;if(key!==currentKey){held=null;currentKey=key;}filterTranslation();personal.refreshAnnotations?.();});
+  document.addEventListener('reader:chapter',()=>{const current=reader.getCurrent(),key=current?.edition.id+'|'+current?.book+'|'+current?.chapter;if(key!==currentKey){held=null;currentKey=key;}if(languageField.input.value!=='all' && canonicalLanguage(current?.edition.language)!==languageField.input.value)languageField.input.value='all';filterTranslation();personal.refreshAnnotations?.();});
   document.addEventListener('reader:selection',()=>{held=selectedOrCurrent(reader);});
   document.addEventListener('selectionchange',()=>{const selected=captureSelection(reader);if(selected)held=selected;});
   const menu=node('div',null,'studio-context-menu');menu.id='studio-context-menu';menu.setAttribute('role','menu');menu.hidden=true;document.body.append(menu);let contextSelection,contextOpener;

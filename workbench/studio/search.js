@@ -24,11 +24,25 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare}={}){
     const current=reader?.getPosition?.()||{};const catalog=await request('/api/reader/catalog?edition='+encodeURIComponent(current.edition||'web'));
     const requestedEdition=saved.edition||(edition==='current'?(current.edition||catalog.selected_edition):edition);
     const initialText=String(saved.query||selected?.text||'');
-    const query=field(key('query'),'search',initialText.slice(0,200)),mode=select('mode',[['words','words'],['phrase','phrase'],['prefix','prefix'],['boolean','boolean']],saved.mode||initialMode),scope=select('scope',[['all','allTestaments'],['OT','oldTestament'],['NT','newTestament']],saved.testament||'all'),editions=select('edition',[['all','allEditions'],...catalog.editions.map(e=>[e.id,e.name,true])],requestedEdition),marks=select('diacritics',[['exact','exact'],['folded','folded']],saved.diacritics||'exact'),books=field(key('books'),'select');books.input.multiple=true;books.input.size=5;choices(books.input,catalog.books.map(b=>[b.id,b.name,true]));query.input.maxLength=200;
-    if(![...editions.input.options].some(o=>o.value===requestedEdition)){const o=node('option',requestedEdition+' · '+c.t(key('unavailableEdition')));o.value=requestedEdition;editions.input.append(o);editions.input.value=requestedEdition;}
+    const query=field(key('query'),'search',initialText.slice(0,200)),mode=select('mode',[['words','words'],['phrase','phrase'],['prefix','prefix'],['boolean','boolean']],saved.mode||initialMode),scope=select('scope',[['all','allTestaments'],['OT','oldTestament'],['NT','newTestament'],['DC','deuterocanon']],saved.testament||'all'),editions=select('edition',[['all','allEditions'],...catalog.editions.map(e=>[e.id,e.name,true])],requestedEdition),marks=select('diacritics',[['exact','exact'],['folded','folded']],saved.diacritics||'exact'),books=field(key('books'),'select');books.input.multiple=true;books.input.size=5;choices(books.input,catalog.books.map(b=>[b.id,b.name,true]));query.input.maxLength=200;
+    editions.input.multiple=true;editions.input.size=5;
+    const requested=Array.isArray(requestedEdition)?requestedEdition:[requestedEdition];
+    for(const option of editions.input.options)option.selected=requested.includes(option.value);
+    function editionScope(){
+      const selected=[...editions.input.selectedOptions].map(o=>o.value);
+      return selected.includes('all')?'all':selected.length===1?selected[0]:selected;
+    }
     const grid=node('div',null,'studio-grid');for(const f of [query,mode,scope,editions,marks,books])grid.append(f.label);
     const summary=text('p',key('help')),status=node('p'),results=node('div'),actions=node('div',null,'studio-actions');status.setAttribute('role','status');let offset=0;
-    async function bookChoices(){const ed=editions.input.value==='all'?(current.edition||'web'):editions.input.value;const cat=await request('/api/reader/catalog?edition='+encodeURIComponent(ed));choices(books.input,cat.books.map(b=>[b.id,b.name,true]));}
+    let bookRequest=0;
+    async function bookChoices(){
+      const token=++bookRequest,scope=editionScope();
+      const ids=scope==='all'?catalog.editions.map(e=>e.id):Array.isArray(scope)?scope:[scope];
+      const found=await Promise.all(ids.map(id=>request('/api/reader/catalog?edition='+encodeURIComponent(id))));
+      if(token!==bookRequest)return;
+      const unique=new Map(found.flatMap(cat=>cat.books.map(b=>[b.id,b.name])));
+      choices(books.input,[...unique].map(([id,name])=>[id,name,true]));
+    }
     editions.input.addEventListener('change',()=>bookChoices().catch(c.notifyError));
     function render(value){result=value;results.replaceChildren();const submitted=snapshot;status.textContent=c.t(key(value.total_exact?'count':'partialCount'),{total:value.total,query:submitted.query});
       if(value.status==='CANCELLED'){status.textContent=c.t(key('cancelled'));return;}
@@ -39,13 +53,13 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare}={}){
       previous.disabled=offset===0;next.disabled=!value.total_exact||offset+value.limit>=value.total;updateSelection();
     }
     async function run(newQuery){if(controller)controller.abort();controller=new AbortController();const own=controller;searchButton.disabled=true;cancelButton.disabled=false;status.textContent=c.t(key('searching'));
-      if(newQuery){offset=0;selectedRows.clear();result=null;results.replaceChildren();previous.disabled=next.disabled=true;updateSelection();snapshot={query:query.input.value.trim(),mode:mode.input.value,edition:editions.input.value,diacritics:marks.input.value,testament:scope.input.value,books:[...books.input.selectedOptions].map(o=>o.value)};if(!snapshot.books.length)delete snapshot.books;if(snapshot.query)request('workspace/create',{type:'history',title:snapshot.query,data:{kind:'search',...snapshot}}).catch(()=>c.notify(c.t(key('historyFailed')),true));}
+      if(newQuery){offset=0;selectedRows.clear();result=null;results.replaceChildren();previous.disabled=next.disabled=true;updateSelection();snapshot={query:query.input.value.trim(),mode:mode.input.value,edition:editionScope(),diacritics:marks.input.value,testament:scope.input.value,books:[...books.input.selectedOptions].map(o=>o.value)};if(!snapshot.books.length)delete snapshot.books;if(snapshot.query)request('workspace/create',{type:'history',title:snapshot.query,data:{kind:'search',...snapshot}}).catch(()=>c.notify(c.t(key('historyFailed')),true));}
       try{const initial=await request('search',{...snapshot,limit:25,offset},own.signal);const value=await waitJob(initial,{signal:own.signal,onProgress:()=>{}});if(controller!==own)return;render(value);}catch(error){if(controller===own){if(error.name==='AbortError')status.textContent=c.t(key('cancelled'));else c.notifyError(error);}}finally{if(controller===own){controller=null;searchButton.disabled=false;cancelButton.disabled=true;}}
     }
-    const searchButton=button(key('search'),()=>run(true)),cancelButton=button(key('cancel'),()=>controller?.abort()),previous=button(key('previous'),()=>{offset=Math.max(0,offset-25);return run(false);}),next=button(key('next'),()=>{offset+=25;return run(false);}),saveSearch=button(key('saveSearch'),async()=>{const data={query:query.input.value.trim(),mode:mode.input.value,edition:editions.input.value,diacritics:marks.input.value,testament:scope.input.value,books:[...books.input.selectedOptions].map(o=>o.value)};if(!data.query)throw Error(c.t(key('queryRequired')));await request('workspace/create',{type:'savedsearch',title:data.query,data});c.notify(c.t(key('searchSaved')));}),saveSelected=button(key('saveSelected'),()=>onSave?.(combined([...selectedRows.values()]))),exportSelected=button(key('exportSelected'),()=>onExport?.(combined([...selectedRows.values()])));
+    const searchButton=button(key('search'),()=>run(true)),cancelButton=button(key('cancel'),()=>controller?.abort()),previous=button(key('previous'),()=>{offset=Math.max(0,offset-25);return run(false);}),next=button(key('next'),()=>{offset+=25;return run(false);}),saveSearch=button(key('saveSearch'),async()=>{const data={query:query.input.value.trim(),mode:mode.input.value,edition:editionScope(),diacritics:marks.input.value,testament:scope.input.value,books:[...books.input.selectedOptions].map(o=>o.value)};if(!data.query)throw Error(c.t(key('queryRequired')));await request('workspace/create',{type:'savedsearch',title:data.query,data});c.notify(c.t(key('searchSaved')));}),saveSelected=button(key('saveSelected'),()=>onSave?.(combined([...selectedRows.values()]))),exportSelected=button(key('exportSelected'),()=>onExport?.(combined([...selectedRows.values()])));
     function updateSelection(){saveSelected.disabled=!onSave||selectedRows.size===0;exportSelected.disabled=!onExport||selectedRows.size===0;}
     cancelButton.disabled=true;previous.disabled=next.disabled=true;updateSelection();actions.append(searchButton,cancelButton,previous,next,saveSearch,saveSelected,exportSelected);if(initialText.length>200)dlg.body.append(text('p',key('selectionShortened'),'studio-warning'));dlg.body.append(grid,summary,actions,status,results);dlg.open();query.input.focus();query.input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();run(true);}});
-    if(saved.books?.length){await bookChoices();for(const o of books.input.options)o.selected=saved.books.includes(o.value);}
+    await bookChoices();if(saved.books?.length){for(const o of books.input.options)o.selected=saved.books.includes(o.value);}
   }
   document.addEventListener('studio-open-saved-search',event=>open({savedSearch:event.detail}).catch(c.notifyError));
   return{open,cancel(){controller?.abort();},getLastResult:()=>result,getSelection:()=>combined(selectedRows.size?[...selectedRows.values()]:(result?.results||[]))};

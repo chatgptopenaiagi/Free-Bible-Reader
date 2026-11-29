@@ -11,7 +11,7 @@ MAX_FILE=512*1024*1024
 MAX_SQLITE_FILE=16*1024*1024*1024
 MAX_ZIP_BYTES=256*1024*1024
 MAX_CELL=1_000_000
-ALLOWED={'.sqlite':'sqlite','.sqlite3':'sqlite','.db':'sqlite','.db3':'sqlite','.csv':'csv','.json':'json','.jsonl':'jsonl','.ndjson':'jsonl','.sql':'sql','.zip':'zip'}
+ALLOWED={'.sqlite':'sqlite','.sqlite3':'sqlite','.db':'sqlite','.db3':'sqlite','.csv':'csv','.json':'json','.jsonl':'jsonl','.ndjson':'jsonl','.sql':'sql','.zip':'zip','.pdf':'pdf','.xml':'xml','.sfm':'usfm','.usfm':'usfm'}
 _IDENT=re.compile(r'^[^\x00-\x1f]{1,128}$')
 
 def quote_identifier(name):
@@ -186,6 +186,10 @@ def _rows(info,table=None,selection=None):
                 if not pk:raise ValueError('STABLE_SOURCE_ORDER_REQUIRED') from None
                 cursor=c.execute('SELECT * FROM '+quote_identifier(table)+where+' ORDER BY '+','.join(map(quote_identifier,pk)),params)
             for row in cursor:yield dict(row)
+    elif fmt in ('xml','usfm','usfm-collection'):
+        from .scripture_import import rows
+        for value in rows(p,fmt):
+            yield dict(zip(('book','chapter','verse','text'),value))
     elif fmt=='csv':
         with p.open(encoding='utf-8-sig',newline='') as f:
             csv.field_size_limit(MAX_CELL)
@@ -212,6 +216,12 @@ def inspect_source(path,format=None,member=None,copy=True):
     p=pathlib.Path(path).expanduser().resolve()
     if not p.is_file():raise ValueError('SOURCE_FILE_NOT_FOUND')
     fmt=format or ALLOWED.get(p.suffix.lower())
+    if format is None:
+        with p.open('rb') as stream:
+            header=stream.read(128)
+        if header.startswith(b'SQLite format 3\0'):fmt='sqlite'
+        elif header.startswith(b'%PDF-'):fmt='pdf'
+        elif header.lstrip(b'\xef\xbb\xbf \r\n\t').startswith(b'<'):fmt='xml'
     if fmt not in set(ALLOWED.values()):raise ValueError('UNSUPPORTED_FORMAT')
     size=p.stat().st_size
     if fmt=='sqlite' and size>MAX_SQLITE_FILE:raise ValueError('LOCAL_SQLITE_SIZE_LIMIT_16GIB')
@@ -228,13 +238,18 @@ def inspect_source(path,format=None,member=None,copy=True):
                 if n.startswith('/') or '..' in parts.parts or ':' in n or (e.external_attr>>16)&0o170000==0o120000:raise ValueError('UNSAFE_ZIP_PATH')
                 if e.file_size>MAX_FILE or e.file_size>max(e.compress_size,1)*1000:raise ValueError('ZIP_EXPANSION_LIMIT')
                 if not e.is_dir() and ALLOWED.get(parts.suffix.lower()) not in (None,'zip'):options.append(e.filename)
-            if member is None:return {'format':'zip','members':options,'requires_member_selection':True,'size':size,'sha256':sha256(p)}
-            if member not in options:raise ValueError('ZIP_MEMBER_NOT_ALLOWED')
-            target=library.data_root()/'staging'/(str(uuid.uuid4())+pathlib.PurePosixPath(member).suffix)
-            target.parent.mkdir(parents=True,exist_ok=True)
-            with z.open(member) as src,target.open('xb') as dst:shutil.copyfileobj(src,dst,65536)
-            out=inspect_source(target,copy=False);out['archive_sha256']=sha256(p);out['archive_member']=member
-            _inspection_path(out['inspection_id']).write_text(json.dumps(out,ensure_ascii=False),encoding='utf-8');return out
+            collection=any(n.lower().endswith(('.sfm','.usfm')) for n in options)
+            if collection:options.insert(0,'[USFM collection]')
+            if member=='[USFM collection]' and collection:
+                fmt='usfm-collection'
+            elif member is None:return {'format':'zip','members':options,'requires_member_selection':True,'size':size,'sha256':sha256(p)}
+            else:
+                if member not in options:raise ValueError('ZIP_MEMBER_NOT_ALLOWED')
+                target=library.data_root()/'staging'/(str(uuid.uuid4())+pathlib.PurePosixPath(member).suffix)
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with z.open(member) as src,target.open('xb') as dst:shutil.copyfileobj(src,dst,65536)
+                out=inspect_source(target,copy=False);out['archive_sha256']=sha256(p);out['archive_member']=member
+                _inspection_path(out['inspection_id']).write_text(json.dumps(out,ensure_ascii=False),encoding='utf-8');return out
     id=str(uuid.uuid4());warnings=[]
     # Large external SQLite remains read-only, avoiding a second 3GB master copy.
     staged=copy and (fmt!='sqlite' or size<=128*1024*1024)
@@ -242,7 +257,11 @@ def inspect_source(path,format=None,member=None,copy=True):
         target=library.data_root()/'staging'/(id+p.suffix.lower());target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,target);p=target
     elif fmt=='sqlite':warnings.append('Large/external SQLite is read directly in read-only mode; source stat is checked for every batch and full SHA again before completion.')
     st=p.stat();out={'inspection_id':id,'format':fmt,'path':str(p),'staged_copy':staged,'size':st.st_size,'mtime_ns':st.st_mtime_ns,'sha256':sha256(p),'tables':[],'warnings':warnings}
-    if fmt=='sqlite':
+    if fmt=='pdf':
+        with p.open('rb') as stream:
+            if stream.read(5)!=b'%PDF-':raise ValueError('INVALID_PDF_HEADER')
+        out['document']=True
+    elif fmt=='sqlite':
         with contextlib.closing(library.open_readonly(p)) as c:
             plain={r['name'] for r in c.execute('PRAGMA table_list') if r['type']=='table'}
             for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' LIMIT 80"):
@@ -261,6 +280,13 @@ def inspect_source(path,format=None,member=None,copy=True):
     # Preview is a bounded read; source record counts are not invented here.
     for table in out['tables']:
         if 'preview' not in table:table['preview']=json_safe(list(itertools.islice(_rows(out,table['name']),5)))
+    if fmt in ('xml','usfm','usfm-collection'):
+        chapters=set();count=0
+        for r in _rows(out):
+            chapters.add((r['book'],r['chapter']))
+            count+=1
+        if not count:raise ValueError('NO_SCRIPTURE_ROWS')
+        out['counts']=dict(books=len({r[0] for r in chapters}),chapters=len(chapters),verses=count)
     folder=_inspection_path(id).parent;folder.mkdir(parents=True,exist_ok=True)
     known={t['name']:set(t['columns']) for t in out['tables']}
     if fmt=='sqlite' and {'id','language','language_english','vernacular_title','english_title'}<=known.get('version',set()) and {'version_id','book','chapter','start_verse','end_verse','text'}<=known.get('verse',set()):
@@ -338,5 +364,10 @@ def mapped_rows(info,mapping,start=0):
 
 def preview_import(inspection_id,mapping,metadata=None,limit=8):
     info=load_inspection(inspection_id);verify_staged(info);validate_mapping(info,mapping)
-    rows=list(itertools.islice(mapped_rows(info,mapping),min(max(int(limit),1),25)))
-    return {'valid':bool(rows),'inspection_id':inspection_id,'sample':rows,'mapping':mapping,'metadata':metadata or {},'warnings':info['warnings']+['Source labels/ranges retained; no automatic versification or translation equivalence asserted.'],'requires_explicit_confirmation':True}
+    rows=[];chapters=set();total=0
+    for row in mapped_rows(info,mapping):
+        total+=1
+        chapters.add((row['book'],row['chapter']))
+        if len(rows)<min(max(int(limit),1),25):rows.append(row)
+    counts=dict(books=len({b for b,ch in chapters}),chapters=len(chapters),verses=total)
+    return {'valid':bool(rows),'counts':counts,'inspection_id':inspection_id,'sample':rows,'mapping':mapping,'metadata':metadata or {},'warnings':info['warnings']+['Source labels/ranges retained; no automatic versification or translation equivalence asserted.'],'requires_explicit_confirmation':True}

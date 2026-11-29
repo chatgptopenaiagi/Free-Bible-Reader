@@ -29,7 +29,7 @@ function Get-PyInstallerArguments([string]$ProjectRoot,[string]$OutputPath,[stri
     $ArgsList=@('-m','PyInstaller','--noupx','--windowed','--onedir','--name','FreeBibleReader','--icon',(Join-Path $ProjectRoot 'assets\brand.ico'),'--distpath',$OutputPath,'--workpath',$WorkPath,'--specpath',$WorkPath)
     $Mappings=[ordered]@{'workbench'='workbench';'ui-core'='ui-core';'studio'='studio';'data'='data';'parser'='parser';'runtime'='runtime';'licenses'='licenses';'engines\visual\component.js'='engines/visual';'engines\visual\component.css'='engines/visual'}
     foreach($Mapping in $Mappings.GetEnumerator()){$Source=[IO.Path]::GetFullPath((Join-Path $ProjectRoot $Mapping.Key));$ArgsList+='--add-data';$ArgsList+=($Source+';'+$Mapping.Value)}
-    $ArgsList+=@('--hidden-import','engines.visual.engine','--hidden-import','engines.visual.layout','--hidden-import','engines.aggregate.engine','--hidden-import','engines.phrase.engine','--hidden-import','studio.piper_worker','--collect-all','piper','--collect-all','onnxruntime','--collect-all','numpy','--collect-all','docx','--collect-all','reportlab',(Join-Path $ProjectRoot 'app.py'))
+    $ArgsList+=@('--exclude-module','tools.build_scripture_library','--hidden-import','engines.visual.engine','--hidden-import','engines.visual.layout','--hidden-import','engines.aggregate.engine','--hidden-import','engines.phrase.engine','--hidden-import','studio.piper_worker','--collect-all','piper','--collect-all','onnxruntime','--collect-all','numpy','--collect-all','docx','--collect-all','reportlab',(Join-Path $ProjectRoot 'app.py'))
     return $ArgsList
 }
 
@@ -87,9 +87,13 @@ $Result=[ordered]@{phase=$Phase;version=$Version;run_id=$RunId;evidence_director
 try{
     foreach($Needed in @('runtime\node.exe','data\reader.sqlite','data\xref_visual.sqlite','data\xref_aggregate.sqlite','data\xref_phrase.sqlite','data\xref_reference.sqlite','workbench\index.html','ui-core\index.js')){if(!(Test-Path -LiteralPath (Join-Path $ProductRoot $Needed))){throw "Missing build input: $Needed"}}
     $AppVersion=[regex]::Match((Get-Content -LiteralPath (Join-Path $ProductRoot 'app.py') -Raw),"(?m)^VERSION='([^']+)'").Groups[1].Value
-    $HealthVersion=[regex]::Match((Get-Content -LiteralPath (Join-Path $ProductRoot 'workbench\server.py') -Raw),"'version':'([^']+)'").Groups[1].Value
+    $HealthVersion=[regex]::Match((Get-Content -LiteralPath (Join-Path $ProductRoot 'workbench\server.py') -Raw),"product_version','([^']+)'").Groups[1].Value
     $InstallerVersion=[regex]::Match((Get-Content -LiteralPath (Join-Path $ProductRoot 'installer\FreeBibleReader.iss') -Raw),'#define MyAppVersion "([^"]+)"').Groups[1].Value
     if($AppVersion -ne $Version -or $HealthVersion -ne $Version -or $InstallerVersion -ne $Version){throw 'Application/package/health/installer versions differ'}
+    if($Phase -in @('App','All')){
+        & $BuildPython (Join-Path $ProductRoot 'tools/build_scripture_library.py')
+        if($LASTEXITCODE -ne 0){throw 'Scripture pack compilation failed'}
+    }
     $Result.preserved_input_checks=@(Get-PinnedBuildInputs $ProductRoot $Version)
     $Result.speech_runtime_checks=Get-VerifiedEspeakRuntime $ProductRoot
     $Result.portable_input_manifest_sha256=Hash (Join-Path $ProductRoot 'data\build-inputs.json')

@@ -1,9 +1,9 @@
-#define MyAppVersion "0.3.0"
+#define MyAppVersion "0.3.2"
 #ifndef FBR_BUILD_ROOT
-  #define FBR_BUILD_ROOT "..\dist\0.3.0\FreeBibleReader"
+  #define FBR_BUILD_ROOT "..\dist\0.3.2\FreeBibleReader"
 #endif
 #ifndef FBR_OUTPUT_DIR
-  #define FBR_OUTPUT_DIR "..\dist\0.3.0"
+  #define FBR_OUTPUT_DIR "..\dist\0.3.2"
 #endif
 [Setup]
 #ifdef FBR_TEST_INSTALL
@@ -24,7 +24,11 @@ DefaultDirName={localappdata}\Programs\Free Bible Reader
 DefaultGroupName=FREE BIBLE READER
 CloseApplications=yes
 CloseApplicationsFilter=FreeBibleReader.exe
+#ifdef FBR_STANDARD
+OutputBaseFilename=Free-Bible-Reader-{#MyAppVersion}-standard-windows-x64-setup
+#else
 OutputBaseFilename=Free-Bible-Reader-{#MyAppVersion}-windows-x64-setup
+#endif
 #endif
 AppVersion={#MyAppVersion}
 AppPublisher=FREE BIBLE READER contributors
@@ -57,7 +61,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 #endif
 
 [Files]
+#ifdef FBR_STANDARD
+Source: "{#FBR_BUILD_ROOT}\*"; DestDir: "{app}"; Excludes: "\_internal\data\packs\extended,\_internal\data\packs\extended\*"; Flags: ignoreversion recursesubdirs
+#else
 Source: "{#FBR_BUILD_ROOT}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#endif
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -76,3 +76,8 @@ Package the full installer, exact checksums and matching speech corresponding-so
 Preserve edition-specific native references and raw originals. Personal corrections are separate records. Engine compatibility is explicit; a matching coordinate or phrase in another edition is not a proven mapping. SQL dumps are parsed as data rather than executed, and SQL Server access is explicit/read-only. Filesystem capabilities originate from native file choice, controlled uploads or staged HTTPS downloads.
 
 The current shipped container is Windows x64 with an existing browser. Responsive tests do not certify physical Android/iPhone devices or native mobile packages. Recorded PCM/playback checks do not establish human-perceived sound on every speaker. PDF Romanian text was verified; universal complex-script shaping is not certified.
+
+
+## Universal library builds
+
+Run the Python builder and verifier from the repository root. The builder uses the XML SHA-256 recorded under scriptures/sources.json. Check the resulting manifest with the reader API before packaging. The Windows release uses tools/package_scripture_release.ps1 and tools/package_scripture_data.py. The former compiles a single frozen desktop runtime, both production installers and both portable archives, then extracts and self-tests the portables. Use tools/verify_library_install.ps1 on a clean Windows user identity to test the actual production installers. Complete installation verification also runs tests/browser/scripture-library.mjs against the installed executable.

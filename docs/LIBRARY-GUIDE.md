@@ -1,5 +1,19 @@
 # Library and search guide
 
+Open **Import Bible** in the reader. The native picker accepts large databases, and browser upload accepts files up to 256 MiB. SQLite and PDF signatures and XML headers help identify formats. Structured imports show mapped verse samples and actual book, chapter and row counts before confirmation. Every import creates a new edition in your profile.
+
+| Source | Reader behavior |
+| --- | --- |
+| SQLite, flat JSON/JSONL, CSV, restricted SQL dump | Choose a table or edition and map the locator and original text columns. |
+| eBible verse-per-line XML | Reads SIL book codes, native chapter and verse labels and source text. |
+| Zefania XML | Reads BIBLEBOOK, CHAPTER and VERS. Standard book numbers map to OSIS. |
+| OSIS XML | Supports verse containers with individual osisID attributes. Milestone-only documents require conversion. |
+| USFM / SFM | Supports UTF-8 chapter/verse books and common paragraph and character markers. Put multiple book files in a ZIP and choose **[USFM collection]**. Unsupported markup raises an import error. |
+| PDF | Inspect, then choose **Add PDF to library**. Reopen the original pages under Bible library. PDFs are separate from verse search. |
+
+The Cornilescu button verifies the SHA-256 of CrossWire RomCor 2.1, reads its SWORD zText index and installs it in the private profile. Source spelling and accents are preserved. Footnotes, headings and cross-references are excluded from verse text. Other SWORD modules, EPUB, plain prose TXT and arbitrary XML require a supported conversion or a local reading PDF.
+
+
 FREE BIBLE READER keeps its bundled reading texts separate from your personal editions and research workspace. You can read the included editions offline. Getting a new source over HTTPS requires an internet connection; reading a completed local import does not.
 
 ## Included Romanian text

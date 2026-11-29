@@ -4,6 +4,8 @@ This module deliberately does not import reader.service (the reader wraps it).
 Import policy lives in studio.importers; creating a job is an explicit confirmation.
 """
 from __future__ import annotations
+from functools import lru_cache
+from . import scripture
 import contextlib, hashlib, json, os, pathlib, re, sqlite3, threading, time, uuid
 
 from free_bible_reader.resources import asset_root
@@ -47,6 +49,9 @@ def sources(include_private=True):
     out=[]
     for p in (ROOT/'data/reader.sqlite',ROOT/'data/romanian.sqlite'):
         if p.exists():out.append((p,'bundled'))
+    out.extend((p,'bundled') for p in sorted((ROOT/'data/packs').glob('*/*.sqlite')))
+    module=data_root()/'modules/romcor.sqlite'
+    if include_private and module.is_file():out.append((module,'publisher'))
     p=library_path()
     if include_private and p.exists():out.append((p,'personal'))
     return out
@@ -54,45 +59,76 @@ def sources(include_private=True):
 def open_readonly(path):
     c=sqlite3.connect(pathlib.Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=5);c.row_factory=sqlite3.Row;c.execute('PRAGMA query_only=ON');return c
 
+def stamp(path):
+    stat = path.stat()
+    return stat.st_mtime_ns, stat.st_size
+
+
+@lru_cache(maxsize=160)
+def _edition_rows(path, origin, stamp_value, include_importing):
+    with contextlib.closing(open_readonly(path)) as db:
+        where = " WHERE status='ready'" if origin == 'personal' and not include_importing else ''
+        results = []
+        for row in db.execute('SELECT * FROM Edition' + where):
+            e = dict(row)
+            meta = json.loads(e.pop('metadata_json'))
+            gaps = meta.pop('missing', [])
+            meta['missing_count'] = len(gaps)
+            if not all(k in meta for k in ('book_count','chapter_count','verse_count')):
+                counts = db.execute('SELECT COUNT(DISTINCT book),COUNT(*),SUM(n) FROM (SELECT book,chapter,COUNT(*) n FROM Verse WHERE edition=? GROUP BY book,chapter)', (e['id'],)).fetchone()
+                meta.update(zip(('book_count','chapter_count','verse_count'), (n or 0 for n in counts)))
+            if e['id'] in ('web','kjv','bsb','ronbl'):
+                empty=db.execute("SELECT COUNT(*) FROM Verse WHERE edition=? AND trim(text)=''",(e['id'],)).fetchone()[0]
+                meta['source_units']=meta['verse_count']
+                meta['verse_count']-=empty
+                meta['missing_count']=empty
+                meta.update(script='Latn',canon='New Testament' if e['id']=='ronbl' else 'OT39+NT27',
+                            completeness='partial' if empty or e['id']=='ronbl' else 'complete')
+            if origin=='personal': meta['completeness']='unverified'
+            e.update(origin=origin,metadata=meta)
+            results.append(e)
+        return results
+
+
 def list_editions(include_importing=False):
-    out=[]
-    for p,origin in sources():
-        with contextlib.closing(open_readonly(p)) as c:
-            cols={r['name'] for r in c.execute('PRAGMA table_info(Edition)')}
-            where=" WHERE status='ready'" if 'status' in cols and not include_importing else ''
-            for row in c.execute('SELECT * FROM Edition'+where):
-                e=dict(row);e['metadata']=json.loads(e.pop('metadata_json','{}'));e['origin']=origin;out.append(e)
-    # Never allow a private edition to impersonate a bundled edition.
-    seen=set();result=[]
-    for e in out:
-        if e['id'] not in seen:seen.add(e['id']);result.append(e)
-    return result
+    seen = {}
+    for path, origin in sources():
+        for e in _edition_rows(path, origin, stamp(path), include_importing):
+            seen.setdefault(e['id'], e)
+    return list(seen.values())
+
 
 def locate(edition):
-    if not isinstance(edition,str) or not edition:raise ValueError('UNSUPPORTED_EDITION')
-    for p,origin in sources():
-        with contextlib.closing(open_readonly(p)) as c:
-            cols={r['name'] for r in c.execute('PRAGMA table_info(Edition)')}
-            row=c.execute('SELECT * FROM Edition WHERE id=?'+(" AND status='ready'" if 'status' in cols else ''),(edition,)).fetchone()
-            if row:return p,origin
+    for path, origin in sources():
+        if any(e['id']==edition for e in _edition_rows(path, origin, stamp(path), False)):
+            return path, origin
     raise ValueError('UNSUPPORTED_EDITION')
 
+
+@lru_cache(maxsize=160)
+def _books(path, edition, stamp_value):
+    with contextlib.closing(open_readonly(path)) as db:
+        ordered = any(r['name']=='sort_order' for r in db.execute('PRAGMA table_info(Verse)'))
+        order = 'MIN(sort_order)' if ordered else 'chapter'
+        books = []
+        for r in db.execute('SELECT id,name,chapters_json FROM Book WHERE edition=? ORDER BY sort_order',(edition,)):
+            book = dict(r)
+            book['chapters'] = json.loads(book.pop('chapters_json'))
+            labels = [str(x[0]) for x in db.execute('SELECT chapter FROM Verse WHERE edition=? AND book=? GROUP BY chapter ORDER BY '+order,(edition,book['id']))]
+            book['chapter_labels'] = [int(c) if c.isdecimal() and str(int(c))==c else c for c in labels]
+            book['testament'] = scripture.testament(book['id'])
+            books.append(book)
+        return books
+
+
 def catalog(edition=None):
-    editions=list_editions();edition=edition or ('web' if any(e['id']=='web' for e in editions) else editions[0]['id'] if editions else None)
-    if edition is None:return {'editions':[],'books':[],'default_edition':None,'selected_edition':None}
-    p,_=locate(edition)
-    with contextlib.closing(open_readonly(p)) as c:
-        books=[]
-        has_order=any(r['name']=='sort_order' for r in c.execute('PRAGMA table_info(Verse)'))
-        for r in c.execute('SELECT id,name,chapters_json FROM Book WHERE edition=? ORDER BY sort_order',(edition,)):
-            b=dict(r);b['chapters']=json.loads(b.pop('chapters_json'))
-            order='MIN(sort_order)' if has_order else 'chapter'
-            # The original reader's chapters_json contains verse COUNTS, not
-            # chapter labels. Discover labels independently from actual rows.
-            labels=[str(x[0]) for x in c.execute('SELECT chapter FROM Verse WHERE edition=? AND book=? GROUP BY chapter ORDER BY '+order,(edition,b['id']))]
-            b['chapter_labels']=[int(x) if x.isdigit() else x for x in labels]
-            books.append(b)
-    return {'editions':editions,'books':books,'default_edition':'web' if any(e['id']=='web' for e in editions) else edition,'selected_edition':edition}
+    editions = list_editions()
+    default = 'web' if any(e['id']=='web' for e in editions) else editions[0]['id'] if editions else None
+    edition = edition or default
+    path = locate(edition)[0] if edition else None
+    return dict(editions=editions, books=_books(path,edition,stamp(path)) if path else [],
+                default_edition=default,selected_edition=edition)
+
 
 def chapter(edition='web',book='John',chapter=1):
     if isinstance(chapter,bool):raise ValueError('INVALID_CHAPTER')
@@ -111,8 +147,8 @@ def chapter(edition='web',book='John',chapter=1):
     verses=[]
     for r in rows:
         native=str(r['verse']);parts=re.fullmatch(r'(\d+)(?:-(\d+))?',native)
-        verses.append({'number':int(native) if native.isdigit() else native,'label':native,'nativeVerseStart':int(parts[1]) if parts else None,'nativeVerseEnd':int(parts[2] or parts[1]) if parts else None,'reference':f'{book}.{label}.{native}','text':r['text'],'text_sha256':r['text_sha256']})
-    return {'status':'VALID_RESULT','edition':next(e for e in cata['editions'] if e['id']==edition),'book':b,'chapter':int(label) if label.isdigit() else label,'verses':verses,'previous':previous,'next':next_,'native_labels_preserved':True}
+        verses.append({'number':int(native) if native.isdecimal() and str(int(native))==native else native,'label':native,'nativeVerseStart':int(parts[1]) if parts else None,'nativeVerseEnd':int(parts[2] or parts[1]) if parts else None,'reference':f'{book}.{label}.{native}','text':r['text'],'text_sha256':r['text_sha256']})
+    return {'status':'VALID_RESULT','edition':next(e for e in cata['editions'] if e['id']==edition),'book':b,'chapter':int(label) if label.isdecimal() and str(int(label))==label else label,'verses':verses,'previous':previous,'next':next_,'native_labels_preserved':True}
 
 def _now():return time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
 
@@ -182,6 +218,8 @@ def run_import(job_id,batch_size=500,cancel_event=None):
                     c.execute('INSERT INTO Verse(edition,book,chapter,verse,text,text_sha256,source_record_id,sort_order,raw_json) VALUES(?,?,?,?,?,?,?,?,?)',(job['edition_id'],r['book'],r['chapter'],r['verse'],r['text'],hashlib.sha256(r['text'].encode('utf-8')).hexdigest(),r['source_record_id'],n,json.dumps(r['raw'],ensure_ascii=False)))
                 c.execute('UPDATE ImportJob SET cursor=?,inserted=inserted+?,status=?,updated_utc=?,error=NULL WHERE id=?',(job['cursor']+len(batch),len(batch),'COMPLETE' if done else 'RUNNING',_now(),job_id))
                 if done:
+                    if c.execute('SELECT 1 FROM Verse WHERE edition=? GROUP BY book,chapter,verse HAVING COUNT(*)>1 LIMIT 1',(job['edition_id'],)).fetchone():
+                        raise ValueError('DUPLICATE_NATIVE_REFERENCE')
                     books=c.execute('SELECT book,MIN(sort_order) AS ord FROM Verse WHERE edition=? GROUP BY book ORDER BY ord',(job['edition_id'],)).fetchall()
                     for n,b in enumerate(books):
                         ch=[r[0] for r in c.execute('SELECT chapter FROM Verse WHERE edition=? AND book=? GROUP BY chapter ORDER BY MIN(sort_order)',(job['edition_id'],b['book']))]

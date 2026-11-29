@@ -48,7 +48,7 @@ def install(window):
                 documents=pathlib.Path.home()/'Documents'
                 initial=documents if documents.is_dir() else pathlib.Path.home()
                 if task['action'] == 'open':
-                    name = filedialog.askopenfilename(parent=window, title=titles[0],initialdir=str(initial), filetypes=[('Bible databases and exports','*.sqlite *.sqlite3 *.db *.db3 *.sql *.zip *.csv *.json *.jsonl'),('All files','*.*')])
+                    name = filedialog.askopenfilename(parent=window, title=titles[0],initialdir=str(initial), filetypes=[('Bible databases and exports','*.sqlite *.sqlite3 *.db *.db3 *.sql *.zip *.csv *.json *.jsonl *.xml *.sfm *.usfm *.pdf'),('All files','*.*')])
                     task['result'] = {'cancelled':not bool(name), 'path':name or None}
                 elif task['action'] == 'save':
                     source = pathlib.Path(task['source'])

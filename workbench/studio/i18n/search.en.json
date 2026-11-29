@@ -38,5 +38,6 @@
   "search.searchSaved": "Search saved in your personal workspace.",
   "search.saveSelected": "Save selected results",
   "search.exportSelected": "Export selected results",
-  "search.selectionShortened": "Only the first 200 characters were pre-filled. Review or edit the query before searching; the original selection is unchanged."
+  "search.selectionShortened": "Only the first 200 characters were pre-filled. Review or edit the query before searching; the original selection is unchanged.",
+  "search.deuterocanon": "Deuterocanonical / additional"
 }

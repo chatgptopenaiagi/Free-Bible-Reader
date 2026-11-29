@@ -38,5 +38,6 @@
   "search.searchSaved": "Căutarea a fost salvată în spațiul personal.",
   "search.saveSelected": "Salvează rezultatele selectate",
   "search.exportSelected": "Exportă rezultatele selectate",
-  "search.selectionShortened": "Au fost completate numai primele 200 de caractere. Verifică sau editează interogarea înainte de căutare; selecția originală nu se schimbă."
+  "search.selectionShortened": "Au fost completate numai primele 200 de caractere. Verifică sau editează interogarea înainte de căutare; selecția originală nu se schimbă.",
+  "search.deuterocanon": "Deuterocanonice / suplimentare"
 }

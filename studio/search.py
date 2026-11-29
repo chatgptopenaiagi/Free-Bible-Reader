@@ -77,9 +77,9 @@ def matcher(query,mode='words',diacritics='exact'):
     patterns=[_word_pattern(t,mode=='prefix') for t in terms]
     return lambda s:all(p.search(s) for p in patterns)
 
-def search(query,edition='web',books=None,testament='all',mode='words',diacritics='exact',limit=25,offset=0,cancel_event=None,timeout=10,max_scan_rows=500000,book=None):
+def search(query,edition='web',books=None,testament='all',mode='words',diacritics='exact',limit=25,offset=0,cancel_event=None,timeout=25,max_scan_rows=1000000,book=None):
     if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=100 or isinstance(offset,bool) or not isinstance(offset,int) or not 0<=offset<=100000:raise ValueError('INVALID_PAGINATION')
-    if testament not in ('all','OT','NT','ot','nt'):raise ValueError('INVALID_TESTAMENT')
+    if testament not in ('all','OT','NT','DC','ot','nt','dc'):raise ValueError('INVALID_TESTAMENT')
     if not isinstance(timeout,(int,float)) or isinstance(timeout,bool) or not 0<timeout<=30:raise ValueError('INVALID_SEARCH_TIMEOUT')
     if not isinstance(max_scan_rows,int) or isinstance(max_scan_rows,bool) or not 1<=max_scan_rows<=1000000:raise ValueError('INVALID_SCAN_LIMIT')
     matches=matcher(query,mode,diacritics);editions=library.list_editions()
@@ -96,15 +96,13 @@ def search(query,edition='web',books=None,testament='all',mode='words',diacritic
         selected=set(book_order) if books is None else set(books)&set(book_order)
         # Canon labels come from the existing pinned standard book registry. For
         # nonstandard private books testament is unknown, never guessed by index.
-        nt={'Matt','Mark','Luke','John','Acts','Rom','1Cor','2Cor','Gal','Eph','Phil','Col','1Thess','2Thess','1Tim','2Tim','Titus','Phlm','Heb','Jas','1Pet','2Pet','1John','2John','3John','Jude','Rev'}
-        ot={'Gen','Exod','Lev','Num','Deut','Josh','Judg','Ruth','1Sam','2Sam','1Kgs','2Kgs','1Chr','2Chr','Ezra','Neh','Esth','Job','Ps','Prov','Eccl','Song','Isa','Jer','Lam','Ezek','Dan','Hos','Joel','Amos','Obad','Jonah','Mic','Nah','Hab','Zeph','Hag','Zech','Mal'}
-        if testament.upper()=='NT':selected&=nt
-        elif testament.upper()=='OT':selected&=ot
+        if testament!='all':
+            selected={b['id'] for b in cat['books'] if b['id'] in selected and b.get('testament')==testament.upper()}
         if not selected:continue
         p,origin=library.locate(ed)
         with contextlib.closing(library.open_readonly(p)) as db:
             placeholders=','.join('?' for _ in selected)
-            order='v.sort_order' if origin=='personal' else 'b.sort_order,v.chapter,v.verse'
+            order='v.sort_order' if any(r['name']=='sort_order' for r in db.execute('PRAGMA table_info(Verse)')) else 'b.sort_order,v.chapter,v.verse'
             source_id='v.source_record_id' if origin=='personal' else 'v.rowid'
             cursor=db.execute(f'SELECT v.book,v.chapter,v.verse,v.text,v.text_sha256,v.rowid AS local_row_id,{source_id} AS source_record_id FROM Verse v JOIN Book b ON b.edition=v.edition AND b.id=v.book WHERE v.edition=? AND v.book IN ({placeholders}) ORDER BY {order}',[ed,*selected])
             while True:

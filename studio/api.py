@@ -29,7 +29,7 @@ def configure_platform(platform=None):
 
 def register_source(path):
     path = pathlib.Path(path).resolve()
-    if not path.is_file() or path.suffix.lower() not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson'}:
+    if not path.is_file() or path.suffix.lower() not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson','.xml','.sfm','.usfm','.pdf'}:
         raise ValueError('UNSUPPORTED_SOURCE_FILE')
     ident = uuid.uuid4().hex
     with _source_lock:
@@ -43,7 +43,7 @@ def upload(stream, length, filename):
     if not 0 < length <= 256*1024*1024:
         raise ValueError('UPLOAD_LIMIT_256_MIB_USE_NATIVE_PICKER_FOR_LARGER_DATABASES')
     suffix = pathlib.PurePath(filename).suffix.lower()
-    if suffix not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson'}:
+    if suffix not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson','.xml','.sfm','.usfm','.pdf'}:
         raise ValueError('UNSUPPORTED_SOURCE_FILE')
     folder = data_root()/'staging'
     folder.mkdir(exist_ok=True)
@@ -59,7 +59,7 @@ def upload(stream, length, filename):
                 output.write(chunk)
                 digest.update(chunk)
                 remaining -= len(chunk)
-        return dict(register_source(target), sha256=digest.hexdigest())
+        return dict(register_source(target), filename=pathlib.PurePath(filename).name, sha256=digest.hexdigest())
     except Exception:
         target.unlink(missing_ok=True)
         raise
@@ -82,7 +82,7 @@ def get(path, q):
     one = lambda key, default=None:q.get(key,[default])[0]
     if path == '/api/studio/capabilities':
         import os
-        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.3.0'}
+        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.3.2'}
     if path == '/api/studio/voices':
         from . import audio
         return audio.voice_catalog(refresh=one('refresh') == 'true')
@@ -92,6 +92,13 @@ def get(path, q):
         return FileResult(value,'audio/wav',value.name,False)
     if path == '/api/studio/job':
         return jobs.snapshot(one('id'))
+    if path == '/api/studio/library/pdfs':
+        from . import pdf_library
+        return pdf_library.documents()
+    if path == '/api/studio/library/pdf':
+        from . import pdf_library
+        source=pdf_library.file(one('id'))
+        return FileResult(source,'application/pdf',source.name,False)
     if path == '/api/studio/library':
         from . import library
         return {'editions':library.list_editions(include_importing=True),'jobs':library.jobs()}
@@ -157,6 +164,12 @@ def post(path, p):
         from . import search
         options={key:p[key] for key in ('query','edition','books','testament','mode','diacritics','limit','offset') if key in p}
         return jobs.submit('search',lambda event,progress:search.search(**options,cancel_event=event))
+    if path == '/api/studio/library/pdf/import':
+        from . import pdf_library
+        return pdf_library.add(p['inspection_id'],p['name'])
+    if path == '/api/studio/library/cornilescu':
+        from . import cornilescu
+        return jobs.submit('publisher-install',lambda event,progress:cornilescu.install())
     if path == '/api/studio/library/inspect':
         from . import library
         source=_source(p['source_handle'])

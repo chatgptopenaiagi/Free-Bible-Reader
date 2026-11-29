@@ -1,0 +1,225 @@
+{
+  "version": "0.3.2",
+  "previous_stable_windows": "0.2.0",
+  "prior_multiplatform_tags": [
+    "v0.3.0-beta.1",
+    "v0.3.1-beta.1"
+  ],
+  "tests": {
+    "python_unittest": {
+      "passed": 116,
+      "failed": 0
+    },
+    "javascript_navigation_preferences_theme_audio": {
+      "passed": 52,
+      "failed": 0
+    },
+    "complete_database_audit": {
+      "books": 1308,
+      "chapters": 23315,
+      "verses": 614052,
+      "stored_rows": 614079,
+      "reader_boundary_checks": 5026
+    },
+    "with_crosswire_module_database_audit": {
+      "books": 1374,
+      "chapters": 24504,
+      "verses": 645154,
+      "stored_rows": 645181,
+      "reader_boundary_checks": 5280
+    },
+    "browser_on_complete_install": {
+      "status": "PASS",
+      "initial_editions": 22,
+      "checked": [
+        "library",
+        "RomCor direct install/read",
+        "66 book selector",
+        "27 NT books",
+        "73 book switch",
+        "7 DC books",
+        "passage retention",
+        "quick passage",
+        "reload",
+        "verse comparison",
+        "3 chapter columns",
+        "import center"
+      ],
+      "browser_external_requests": [],
+      "page_errors": []
+    },
+    "browser_on_extracted_complete_zip": {
+      "status": "PASS",
+      "initial_editions": 22,
+      "checked": [
+        "library",
+        "RomCor direct install/read",
+        "66 book selector",
+        "27 NT books",
+        "73 book switch",
+        "7 DC books",
+        "passage retention",
+        "quick passage",
+        "reload",
+        "verse comparison",
+        "3 chapter columns",
+        "import center"
+      ],
+      "browser_external_requests": [],
+      "page_errors": []
+    },
+    "portable_xml_import_and_accessibility": "PASS: XML upload, mapped preview, local import, exact verse, German UI, dark mode, keyboard chapter navigation",
+    "portable_export_formats": [
+      "txt",
+      "docx",
+      "pdf"
+    ],
+    "portable_multi_edition_search": {
+      "query": "Dumnezeu",
+      "editions": [
+        "ronbl",
+        "romcor"
+      ],
+      "book": "John",
+      "matches": 134
+    }
+  },
+  "installations": {
+    "standard": {
+      "status": "PASS",
+      "variant": "standard",
+      "version": "0.3.2",
+      "installed_editions": 6,
+      "executable_sha256": "EA8AB501AEC674F94566330058EFDC892E6DCA51BEC0B4CBB1FDB045D264DE4E",
+      "installer_sha256": "9071140C60D6F53E8C543369C6F1659292043F6B6A580BAAD6AEDEBCD4EEC0C3",
+      "startup_profile": "fresh",
+      "self_test": {
+        "product": "FREE BIBLE READER",
+        "version": "0.3.2",
+        "status": "PASS",
+        "checks": {
+          "three_english_editions": true,
+          "books66": true,
+          "john3_36verses": true,
+          "real_john3_16": true,
+          "search": true,
+          "last_book": true,
+          "static_frontend": true,
+          "ui_core": true,
+          "romanian_new_testament": true,
+          "essential_scripture_packs": true,
+          "three_research_engines": true
+        }
+      }
+    },
+    "complete": {
+      "status": "PASS",
+      "variant": "complete",
+      "version": "0.3.2",
+      "installed_editions": 22,
+      "executable_sha256": "EA8AB501AEC674F94566330058EFDC892E6DCA51BEC0B4CBB1FDB045D264DE4E",
+      "installer_sha256": "19AFFFC3EC6F3DBCC45E10389A7B1C620BCFAE31328DEE117570B1004B2D73E7",
+      "startup_profile": "fresh",
+      "self_test": {
+        "product": "FREE BIBLE READER",
+        "version": "0.3.2",
+        "status": "PASS",
+        "checks": {
+          "three_english_editions": true,
+          "books66": true,
+          "john3_36verses": true,
+          "real_john3_16": true,
+          "search": true,
+          "last_book": true,
+          "static_frontend": true,
+          "ui_core": true,
+          "romanian_new_testament": true,
+          "essential_scripture_packs": true,
+          "complete_scripture_library": true,
+          "three_research_engines": true
+        }
+      }
+    }
+  },
+  "portable": {
+    "standard": {
+      "status": "PASS",
+      "version": "0.3.2",
+      "bytes": 390980852,
+      "sha256": "075fb907d2d4306ca2960dd2b0fef4e50a69abefc7c775c34e3ccf1fd59c1365",
+      "zip_integrity": "PASS",
+      "extracted_file_hashes": 2842,
+      "self_test": {
+        "product": "FREE BIBLE READER",
+        "version": "0.3.2",
+        "status": "PASS",
+        "checks": {
+          "three_english_editions": true,
+          "books66": true,
+          "john3_36verses": true,
+          "real_john3_16": true,
+          "search": true,
+          "last_book": true,
+          "static_frontend": true,
+          "ui_core": true,
+          "romanian_new_testament": true,
+          "essential_scripture_packs": true,
+          "three_research_engines": true
+        }
+      },
+      "developer_runtime_removed_from_path": true
+    },
+    "complete": {
+      "status": "PASS",
+      "version": "0.3.2",
+      "bytes": 475677911,
+      "sha256": "69ce3b18683233cfe1877bf8ded236e1bbb706777218295a2f550183ab0bf795",
+      "zip_integrity": "PASS",
+      "extracted_file_hashes": 2858,
+      "self_test": {
+        "product": "FREE BIBLE READER",
+        "version": "0.3.2",
+        "status": "PASS",
+        "checks": {
+          "three_english_editions": true,
+          "books66": true,
+          "john3_36verses": true,
+          "real_john3_16": true,
+          "search": true,
+          "last_book": true,
+          "static_frontend": true,
+          "ui_core": true,
+          "romanian_new_testament": true,
+          "essential_scripture_packs": true,
+          "complete_scripture_library": true,
+          "three_research_engines": true
+        }
+      },
+      "developer_runtime_removed_from_path": true
+    }
+  },
+  "screenshots": [
+    "library",
+    "cornilescu-books",
+    "testaments",
+    "reading",
+    "parallel"
+  ],
+  "existing_workspace_sha256_before_and_after": "ea112d9b76a285a26b22aaa25b64a0a586c5c6aa807d5f8def420b6abe467fbb",
+  "fixed_during_verification": [
+    "Standard installer created an empty extended-pack directory; fixed and retested the rebuilt installer.",
+    "Chapter comparison originally displayed literal newline escapes; fixed and verified in both packaged browser runs."
+  ],
+  "limitations": [
+    "Clean installations tested in a Windows x64 user profile, on one host.",
+    "First acquisition of CrossWire RomCor requires the publisher server and the verified module version.",
+    "CrossWire module is the SBIR revision, not a facsimile of the 1924 printing.",
+    "Unsigned Windows executables.",
+    "Public source equality and locator audits do not establish manuscript-level completeness or cross-edition verse equivalence."
+  ],
+  "scripture_database_bytes": {
+    "complete": 255311872,
+    "research_databases": 892067840,
+    "optional_romcor": 12517376
+  }
+}

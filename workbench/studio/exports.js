@@ -28,7 +28,7 @@ export async function createExporter(common,{reader,getSelection=()=>null,getSea
   const cancel=button('common.cancel',()=>{controller?.abort();modal.close();});modal.footer.append(create,cancel);
   function controls(){
     options(scope.input,scopes.map(key=>[key,t('export.'+key)]),scope.input.value||'selection');
-    options(format.input,[['pdf','PDF'],['docx','DOCX']],format.input.value||'pdf');
+    options(format.input,[['pdf','PDF'],['docx','DOCX'],['txt','TXT']],format.input.value||'pdf');
     options(font.input,[['serif',t('export.serif')],['sans',t('export.sans')],['mono',t('export.mono')]],font.input.value||'serif');
     options(paper.input,[['A4','A4'],['Letter','Letter']],paper.input.value||'A4');
     options(alignment.input,['left','center','right','justify'].map(key=>[key,t('export.'+key)]),alignment.input.value||'left');

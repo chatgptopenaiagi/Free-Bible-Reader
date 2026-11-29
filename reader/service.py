@@ -24,8 +24,12 @@ def _bundled_chapter(edition='web',book='John',chapter=1):
     return {'status':'VALID_RESULT','edition':next(e for e in c['editions'] if e['id']==edition),'book':b,'chapter':chapter,'verses':verses,'previous':previous,'next':next_}
 def search(query,edition='web',book=None,limit=25,offset=0):
     if edition not in ('web','kjv','bsb'):
+        from studio import library
+        path, origin = library.locate(edition)
+        if path.parent.name in ('standard','extended','modules'):
+            return pack_search(path,query,edition,book,limit,offset)
         from studio.search import search as installed_search
-        return installed_search(query,edition=edition,book=book,mode='words',diacritics='exact',limit=limit,offset=offset)
+        return installed_search(query,edition=edition,book=book,mode='words',diacritics='folded',limit=limit,offset=offset)
     if not isinstance(query,str) or not 1<=len(query.strip())<=200:raise ValueError('INVALID_SEARCH')
     if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=100 or isinstance(offset,bool) or not isinstance(offset,int) or not 0<=offset<=100000:raise ValueError('INVALID_PAGINATION')
     c=catalog(edition)
@@ -37,6 +41,27 @@ def search(query,edition='web',book=None,limit=25,offset=0):
         total=db.execute('SELECT COUNT(*) FROM VerseSearch f JOIN Verse v ON v.rowid=f.rowid WHERE VerseSearch MATCH ? AND '+where,params).fetchone()[0]
         rows=db.execute('SELECT v.book,v.chapter,v.verse,v.text FROM VerseSearch f JOIN Verse v ON v.rowid=f.rowid JOIN Book b ON b.edition=v.edition AND b.id=v.book WHERE VerseSearch MATCH ? AND '+where+' ORDER BY bm25(VerseSearch),b.sort_order,v.chapter,v.verse LIMIT ? OFFSET ?',params+[limit,offset]).fetchall()
     return {'status':'VALID_RESULT' if rows else 'NO_MATCH','edition':edition,'query':query,'total':total,'limit':limit,'offset':offset,'results':[dict(r,reference=f"{r['book']}.{r['chapter']}.{r['verse']}") for r in rows]}
+
+def pack_search(path,query,edition,book,limit,offset):
+    from studio import library
+    if not isinstance(query,str) or not 1<=len(query.strip())<=200:
+        raise ValueError('INVALID_SEARCH')
+    if type(limit)!=int or not 1<=limit<=100 or type(offset)!=int or not 0<=offset<=100000:
+        raise ValueError('INVALID_PAGINATION')
+    terms=[a or b for a,b in re.findall(r'"([^"]+)"|(\S+)',query)]
+    expression=' AND '.join('"'+t.replace('"','""')+'"' for t in terms)
+    where=' FROM VerseSearch f JOIN Verse v ON v.rowid=f.rowid WHERE VerseSearch MATCH ? AND v.edition=?'
+    args=[expression,edition]
+    if book:
+        where+=' AND v.book=?'
+        args.append(book)
+    with contextlib.closing(library.open_readonly(path)) as db:
+        total=db.execute('SELECT COUNT(*)'+where,args).fetchone()[0]
+        rows=db.execute('SELECT book,chapter,verse,text'+where+' ORDER BY v.sort_order LIMIT ? OFFSET ?',args+[limit,offset])
+        results=[dict(r,reference=f"{r['book']}.{r['chapter']}.{r['verse']}") for r in rows]
+    return dict(status='VALID_RESULT' if results else 'NO_MATCH',query=query,edition=edition,total=total,
+                limit=limit,offset=offset,results=results)
+
 
 def catalog(edition='web'):
     from studio.library import catalog as installed_catalog
