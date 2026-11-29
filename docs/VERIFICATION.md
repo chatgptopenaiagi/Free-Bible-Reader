@@ -10,6 +10,8 @@ The external personal source catalog contains 1,161 version records. Its Romania
 
 The [release verification receipt](verification/0.3.3.json) records the production installation, portable extractions and automated checks. The [per-edition manifest](library-manifest.json) gives actual counts, source locations and specific gaps. Tests compare all bundled verse texts against the pinned inputs and exercise both boundary chapters of every book through the reader.
 
+GitHub published v0.3.3 on 29 November 2026 from commit `e7e08b266968e4817c754bc80b8310ef193b75d6`. All ten release files downloaded without credentials, totaling 1,596,095,906 bytes. Each download matched the tested local file and GitHub's SHA256 digest. All nine entries in the downloaded checksum list also matched. [Public download verification](verification/0.3.3-delivery.json) · [GitHub release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3)
+
 ---
 
 # Verification — FREE BIBLE READER 0.2.0

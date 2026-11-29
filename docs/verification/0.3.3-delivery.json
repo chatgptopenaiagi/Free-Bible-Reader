@@ -1,0 +1,126 @@
+{
+  "tag": "v0.3.3",
+  "anonymous_downloads": true,
+  "passed": 10,
+  "failed": 0,
+  "assets": [
+    {
+      "file": "Free-Bible-Reader-0.3.3-complete-windows-x64-portable.zip",
+      "bytes": 475677763,
+      "sha256": "b33138d7c12e8f9229b08830340f0ba579c78fc2612ace234a4733b4f9e88c59",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-complete-windows-x64-portable.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 194.11,
+      "anonymous": true,
+      "github_digest": "sha256:b33138d7c12e8f9229b08830340f0ba579c78fc2612ace234a4733b4f9e88c59"
+    },
+    {
+      "file": "Free-Bible-Reader-0.3.3-scripture-expansion.zip",
+      "bytes": 84699693,
+      "sha256": "ed6a8dc0ad5d8177f76710aed29a456be84cd98ea59aca11da3f313655988af7",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-scripture-expansion.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 26.91,
+      "anonymous": true,
+      "github_digest": "sha256:ed6a8dc0ad5d8177f76710aed29a456be84cd98ea59aca11da3f313655988af7"
+    },
+    {
+      "file": "Free-Bible-Reader-0.3.3-standard-windows-x64-portable.zip",
+      "bytes": 390980707,
+      "sha256": "073366fe170e6293d9bc1479288507af2b50ae28007d4352c42ad28e2ca1e663",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-standard-windows-x64-portable.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 155.08,
+      "anonymous": true,
+      "github_digest": "sha256:073366fe170e6293d9bc1479288507af2b50ae28007d4352c42ad28e2ca1e663"
+    },
+    {
+      "file": "Free-Bible-Reader-0.3.3-standard-windows-x64-setup.exe",
+      "bytes": 260335533,
+      "sha256": "6b1c00b8c9f4b81499da7bdb452839f2305f7f595f0179d591d424a0c760d025",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-standard-windows-x64-setup.exe",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 161.24,
+      "anonymous": true,
+      "github_digest": "sha256:6b1c00b8c9f4b81499da7bdb452839f2305f7f595f0179d591d424a0c760d025"
+    },
+    {
+      "file": "Free-Bible-Reader-0.3.3-tts-sources.zip",
+      "bytes": 61200561,
+      "sha256": "d1a8007a5117b5eab4413482065076ccae29ae3ed0eb7a859a394c0b77d0293d",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-tts-sources.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 54.29,
+      "anonymous": true,
+      "github_digest": "sha256:d1a8007a5117b5eab4413482065076ccae29ae3ed0eb7a859a394c0b77d0293d"
+    },
+    {
+      "file": "Free-Bible-Reader-0.3.3-windows-x64-setup.exe",
+      "bytes": 323166449,
+      "sha256": "3842973a6996f6bf0195082487b484830535ceaf85c5a1211705d1cfeccec962",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-windows-x64-setup.exe",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 71.67,
+      "anonymous": true,
+      "github_digest": "sha256:3842973a6996f6bf0195082487b484830535ceaf85c5a1211705d1cfeccec962"
+    },
+    {
+      "file": "PACKAGE-MANIFEST.json",
+      "bytes": 1539,
+      "sha256": "b022ff85a7b410ddc4c5b677f75425c0c62f167f05f6e061adb4d4b82773a2f2",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/PACKAGE-MANIFEST.json",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.06,
+      "anonymous": true,
+      "github_digest": "sha256:b022ff85a7b410ddc4c5b677f75425c0c62f167f05f6e061adb4d4b82773a2f2"
+    },
+    {
+      "file": "Release-notes-0.3.3.md",
+      "bytes": 2037,
+      "sha256": "bb97489c56a8a0679f36a63e78f22e98c5e444ab9a37121b3a486c4dbe7ddd71",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Release-notes-0.3.3.md",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.15,
+      "anonymous": true,
+      "github_digest": "sha256:bb97489c56a8a0679f36a63e78f22e98c5e444ab9a37121b3a486c4dbe7ddd71"
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "bytes": 975,
+      "sha256": "face18b8a4417337e6908eb00dd803db973906fc17df802f1fca063875c4c6e2",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/SHA256SUMS.txt",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.12,
+      "anonymous": true,
+      "github_digest": "sha256:face18b8a4417337e6908eb00dd803db973906fc17df802f1fca063875c4c6e2"
+    },
+    {
+      "file": "library-manifest.json",
+      "bytes": 30649,
+      "sha256": "a02926b5ea8be145d11e72d6d7a8205a2235a10ba0a5921482e79f2a50e46141",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/library-manifest.json",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.39,
+      "anonymous": true,
+      "github_digest": "sha256:a02926b5ea8be145d11e72d6d7a8205a2235a10ba0a5921482e79f2a50e46141"
+    }
+  ],
+  "checked_utc": "2026-11-29T09:14:19+00:00",
+  "release_url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3",
+  "release_id": 462208461,
+  "published_at": "2026-11-29T09:09:16Z",
+  "source_tag_commit": "e7e08b266968e4817c754bc80b8310ef193b75d6",
+  "latest_stable_release_at_verification": true,
+  "checksum_list_matches": 9,
+  "total_download_bytes": 1596095906
+}
