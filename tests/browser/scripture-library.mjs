@@ -36,6 +36,14 @@ try{
   await page.locator('#cornilescu-action').click();
   await page.waitForFunction(()=>document.querySelector('#reader-edition')?.value==='romcor',{},{timeout:120000});
   await selected('romcor','John',1);
+  const folded=async query=>page.evaluate(async query=>{
+    const response=await fetch('/api/reader/search',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query,edition:'romcor',book:'Gen',limit:5,offset:0})});
+    if(!response.ok)throw Error(await response.text());
+    return (await response.json()).total;
+  },query);
+  const plainHits=await folded('inceput');
+  assert.ok(plainHits>0);assert.equal(plainHits,await folded('început'));
   // Record edition identity, book selector and Latin-script source without exporting a chapter.
   await page.locator('#open-scripture-books').click();
   const popup=page.locator('#scripture-books[open]');

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "previous_stable_windows": "0.2.0",
   "prior_multiplatform_tags": [
     "v0.3.0-beta.1",
@@ -7,7 +7,7 @@
   ],
   "tests": {
     "python_unittest": {
-      "passed": 116,
+      "passed": 117,
       "failed": 0
     },
     "javascript_navigation_preferences_theme_audio": {
@@ -82,20 +82,66 @@
       ],
       "book": "John",
       "matches": 134
+    },
+    "packaged_reader_search_endpoints": [
+      "web",
+      "kjv",
+      "bsb",
+      "ronbl",
+      "ces1613",
+      "deuelo",
+      "deutkw",
+      "eng-asv",
+      "frajnd",
+      "fraLSG",
+      "grc-tisch",
+      "grcbrent",
+      "grctr",
+      "hbo",
+      "ita1885",
+      "ita1927",
+      "latVUC",
+      "russyn",
+      "spaRV1909",
+      "ukr1871",
+      "deu1912",
+      "engDRA",
+      "romcor"
+    ],
+    "packaged_cornilescu_folded_search": {
+      "book": "Gen",
+      "query_plain": "inceput",
+      "query_accented": "început",
+      "matches_each": 17
+    },
+    "packaged_features": {
+      "txt": {
+        "bytes": 188,
+        "download_verified": true
+      },
+      "docx": {
+        "bytes": 36762,
+        "download_verified": true
+      },
+      "pdf": {
+        "bytes": 23740,
+        "download_verified": true
+      },
+      "advanced_two_edition_search": 134
     }
   },
   "installations": {
     "standard": {
       "status": "PASS",
       "variant": "standard",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "installed_editions": 6,
-      "executable_sha256": "EA8AB501AEC674F94566330058EFDC892E6DCA51BEC0B4CBB1FDB045D264DE4E",
-      "installer_sha256": "9071140C60D6F53E8C543369C6F1659292043F6B6A580BAAD6AEDEBCD4EEC0C3",
+      "executable_sha256": "3E073EF67B25426083FA4FA525531C1812159D3A805E41A231EF87239E2CD4C0",
+      "installer_sha256": "6B1C00B8C9F4B81499DA7BDB452839F2305F7F595F0179D591D424A0C760D025",
       "startup_profile": "fresh",
       "self_test": {
         "product": "FREE BIBLE READER",
-        "version": "0.3.2",
+        "version": "0.3.3",
         "status": "PASS",
         "checks": {
           "three_english_editions": true,
@@ -115,14 +161,14 @@
     "complete": {
       "status": "PASS",
       "variant": "complete",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "installed_editions": 22,
-      "executable_sha256": "EA8AB501AEC674F94566330058EFDC892E6DCA51BEC0B4CBB1FDB045D264DE4E",
-      "installer_sha256": "19AFFFC3EC6F3DBCC45E10389A7B1C620BCFAE31328DEE117570B1004B2D73E7",
+      "executable_sha256": "3E073EF67B25426083FA4FA525531C1812159D3A805E41A231EF87239E2CD4C0",
+      "installer_sha256": "3842973A6996F6BF0195082487B484830535CEAF85C5A1211705D1CFECCEC962",
       "startup_profile": "fresh",
       "self_test": {
         "product": "FREE BIBLE READER",
-        "version": "0.3.2",
+        "version": "0.3.3",
         "status": "PASS",
         "checks": {
           "three_english_editions": true,
@@ -144,14 +190,14 @@
   "portable": {
     "standard": {
       "status": "PASS",
-      "version": "0.3.2",
-      "bytes": 390980852,
-      "sha256": "075fb907d2d4306ca2960dd2b0fef4e50a69abefc7c775c34e3ccf1fd59c1365",
+      "version": "0.3.3",
+      "bytes": 390980707,
+      "sha256": "073366fe170e6293d9bc1479288507af2b50ae28007d4352c42ad28e2ca1e663",
       "zip_integrity": "PASS",
       "extracted_file_hashes": 2842,
       "self_test": {
         "product": "FREE BIBLE READER",
-        "version": "0.3.2",
+        "version": "0.3.3",
         "status": "PASS",
         "checks": {
           "three_english_editions": true,
@@ -171,14 +217,14 @@
     },
     "complete": {
       "status": "PASS",
-      "version": "0.3.2",
-      "bytes": 475677911,
-      "sha256": "69ce3b18683233cfe1877bf8ded236e1bbb706777218295a2f550183ab0bf795",
+      "version": "0.3.3",
+      "bytes": 475677763,
+      "sha256": "b33138d7c12e8f9229b08830340f0ba579c78fc2612ace234a4733b4f9e88c59",
       "zip_integrity": "PASS",
       "extracted_file_hashes": 2858,
       "self_test": {
         "product": "FREE BIBLE READER",
-        "version": "0.3.2",
+        "version": "0.3.3",
         "status": "PASS",
         "checks": {
           "three_english_editions": true,
@@ -207,8 +253,9 @@
   ],
   "existing_workspace_sha256_before_and_after": "ea112d9b76a285a26b22aaa25b64a0a586c5c6aa807d5f8def420b6abe467fbb",
   "fixed_during_verification": [
-    "Standard installer created an empty extended-pack directory; fixed and retested the rebuilt installer.",
-    "Chapter comparison originally displayed literal newline escapes; fixed and verified in both packaged browser runs."
+    "Removed empty extended-pack directory from Standard and repeated clean installer verification.",
+    "Fixed literal newline escapes in chapter comparison and verified rendered comparison columns.",
+    "Withheld v0.3.2 before publication, qualified the FTS result text column and retested quick search for every bundled edition and the optional publisher module."
   ],
   "limitations": [
     "Clean installations tested in a Windows x64 user profile, on one host.",

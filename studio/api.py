@@ -82,7 +82,7 @@ def get(path, q):
     one = lambda key, default=None:q.get(key,[default])[0]
     if path == '/api/studio/capabilities':
         import os
-        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.3.2'}
+        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.3.3'}
     if path == '/api/studio/voices':
         from . import audio
         return audio.voice_catalog(refresh=one('refresh') == 'true')

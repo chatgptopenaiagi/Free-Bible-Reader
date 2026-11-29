@@ -1,9 +1,9 @@
-#define MyAppVersion "0.3.2"
+#define MyAppVersion "0.3.3"
 #ifndef FBR_BUILD_ROOT
-  #define FBR_BUILD_ROOT "..\dist\0.3.2\FreeBibleReader"
+  #define FBR_BUILD_ROOT "..\dist\0.3.3\FreeBibleReader"
 #endif
 #ifndef FBR_OUTPUT_DIR
-  #define FBR_OUTPUT_DIR "..\dist\0.3.2"
+  #define FBR_OUTPUT_DIR "..\dist\0.3.3"
 #endif
 [Setup]
 #ifdef FBR_TEST_INSTALL

@@ -1,6 +1,6 @@
-# Installing FREE BIBLE READER 0.3.2
+# Installing FREE BIBLE READER 0.3.3
 
-1. Download the Windows x64 setup EXE and SHA256SUMS from the [official release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.2).
+1. Download the Windows x64 setup EXE and SHA256SUMS from the [official release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3).
 2. Verify its SHA-256 using `Get-FileHash -Algorithm SHA256` and compare the exact published checksum. The package is unsigned. No security-setting change is required.
 3. Close an already running reader through its companion window, then run the ordinary installer. Keep the same destination when upgrading.
 4. Open FREE BIBLE READER from Start. Choose the edition, book and chapter. The application includes its runtimes; Python, Node.js and SQL Server are not end-user requirements.
@@ -13,7 +13,7 @@ Complete includes 22 immediately readable editions. Standard includes WEB, KJV, 
 
 ### Optional SQLite expansion
 
-Download the 0.3.2 Scripture expansion ZIP and verify its checksum. Close the reader and extract the archive into an empty folder. Copy the extended folder under _internal/data/packs into the matching folder beside standard in the 0.3.2 application. Skip any files already present. Reopen Bible library to use the additional 16 editions. Personal libraries and notes are stored outside the application directory.
+Download the 0.3.3 Scripture expansion ZIP and verify its checksum. Close the reader and extract the archive into an empty folder. Copy the extended folder under _internal/data/packs into the matching folder beside standard in the 0.3.3 application. Skip any files already present. Reopen Bible library to use the additional 16 editions. Personal libraries and notes are stored outside the application directory.
 
 ## Romanian reading and narration
 

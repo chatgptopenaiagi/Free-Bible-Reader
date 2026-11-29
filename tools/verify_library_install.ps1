@@ -35,7 +35,7 @@ try{
     if($cat.editions.Count -ne $expected){throw "Expected $expected installed editions; found $($cat.editions.Count)"}
     if($Variant -eq 'complete'){
         $env:READER_URL=$state.url
-        $env:READER_SCREENSHOTS=Join-Path $root 'screenshots/v0.3.2'
+        $env:READER_SCREENSHOTS=Join-Path $root 'screenshots/v0.3.3'
         & node (Join-Path $root 'tests/browser/scripture-library.mjs') | Tee-Object -FilePath (Join-Path $Evidence 'browser.json')
         if($LASTEXITCODE){throw 'Installed browser test failed'}
     }

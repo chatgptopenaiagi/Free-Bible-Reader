@@ -1,4 +1,4 @@
-# Free Bible Reader 0.3.2 · Universal Scripture Library
+# Free Bible Reader 0.3.3 · Universal Scripture Library
 
 ## Windows downloads
 

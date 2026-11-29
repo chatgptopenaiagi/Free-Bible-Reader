@@ -57,7 +57,7 @@ def pack_search(path,query,edition,book,limit,offset):
         args.append(book)
     with contextlib.closing(library.open_readonly(path)) as db:
         total=db.execute('SELECT COUNT(*)'+where,args).fetchone()[0]
-        rows=db.execute('SELECT book,chapter,verse,text'+where+' ORDER BY v.sort_order LIMIT ? OFFSET ?',args+[limit,offset])
+        rows=db.execute('SELECT v.book,v.chapter,v.verse,v.text'+where+' ORDER BY v.sort_order LIMIT ? OFFSET ?',args+[limit,offset])
         results=[dict(r,reference=f"{r['book']}.{r['chapter']}.{r['verse']}") for r in rows]
     return dict(status='VALID_RESULT' if results else 'NO_MATCH',query=query,edition=edition,total=total,
                 limit=limit,offset=offset,results=results)

@@ -2,23 +2,23 @@
 
 Read **22 offline Bible editions in 12 Scripture languages** with the Complete Library for Windows. Standard includes six editions. Both support English, Romanian and German interfaces, large book and chapter selectors, full-screen reading, local narration, personal notes and parallel comparison.
 
-[Complete Windows installer](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.2/Free-Bible-Reader-0.3.2-windows-x64-setup.exe) · [Complete portable ZIP](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.2/Free-Bible-Reader-0.3.2-complete-windows-x64-portable.zip) · [Standard downloads and checksums](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.2) · [Installation](docs/INSTALLATION.md)
+[Complete Windows installer](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-windows-x64-setup.exe) · [Complete portable ZIP](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-complete-windows-x64-portable.zip) · [Standard downloads and checksums](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3) · [Installation](docs/INSTALLATION.md)
 
 ## Read in Romanian
 
 Choose **Instalează Dumitru Cornilescu 1924 de la CrossWire** in the main reader. This installs the Latin-script **SBIR 2014 revision of the 1924 translation**, with 66 books, 1,189 chapters and 31,102 verses. CrossWire provides the module directly. After the first download it opens offline in the same Windows profile. **Biblia Liberă**, a public-domain draft New Testament, is ready to read with either distribution.
 
-![Romanian edition shelf](screenshots/v0.3.2/library.png)
+![Romanian edition shelf](screenshots/v0.3.3/library.png)
 
 ## Find a passage
 
 Open **Bible library** to see names, languages, years, counts and coverage. **Choose a book** shows every book in that edition. Filter Old Testament, New Testament or additional books. Use the chapter selector, verse numbers, or enter a localized reference such as **Ioan 3:16** in the Romanian interface. Changing editions preserves compatible coordinates.
 
-![Romanian Cornilescu book selector](screenshots/v0.3.2/cornilescu-books.png)
+![Romanian Cornilescu book selector](screenshots/v0.3.3/cornilescu-books.png)
 
 Use **Compare chapter** or select a verse and choose **Compare**. Open the edition selector within the comparison to choose columns. Each edition retains its own numbering. **Import Bible** previews structured data and adds PDFs to a separate bookshelf.
 
-![Parallel chapter comparison](screenshots/v0.3.2/parallel.png)
+![Parallel chapter comparison](screenshots/v0.3.3/parallel.png)
 
 Complete contains 1,308 edition-book entries, 23,315 chapters and 614,052 nonempty native verse records. The catalog records numbering gaps and the scope of NT-only, Hebrew Bible and Septuagint collections. [Translation catalog](docs/TRANSLATIONS.md) · [Machine-readable manifest](docs/library-manifest.json) · [Import formats](docs/LIBRARY-GUIDE.md)
 
@@ -56,7 +56,7 @@ Light, dark, system, sepia, high contrast and custom themes, separate reading/in
 
 ## Install and update
 
-Download the setup EXE and checksum from the [v0.3.2 release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.2). End users need a Windows browser, not Python, Node.js or SQL Server. The package is unsigned; verify its published checksum without disabling security protections.
+Download the setup EXE and checksum from the [v0.3.3 release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3). End users need a Windows browser, not Python, Node.js or SQL Server. The package is unsigned; verify its published checksum without disabling security protections.
 
 The launcher opens the local reader and companion window. **Close application** stops the server; closing only the browser tab leaves it running. The listener binds to `127.0.0.1`. Close the application before upgrading; retain the browser profile and local origin for saved reading/display preferences. Personal library data is outside the installation folder.
 

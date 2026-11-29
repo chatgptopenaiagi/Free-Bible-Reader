@@ -52,7 +52,7 @@ Document libraries and embedded font notices are recorded in [studio-documents-N
 
 Keep this document and the applicable files in `licenses/` with redistributed packages. Attribute the named dataset creators, retain their source links and indicate changes when distributing derived CC BY material. Consult the relevant upstream notices for the electronic TSK source layer and for translation-specific territorial terms. Third-party copyright holders retain their rights; no additional rights are asserted by FREE BIBLE READER.
 
-## Scripture library, version 0.3.2
+## Scripture library, version 0.3.3
 
 The eighteen additional editions are public-domain texts distributed by eBible.org. Their individual download URLs, source XML hashes and titles are recorded in `scriptures/sources.json`. The upstream archive notices accompany the compressed source XML under `scriptures/sources/`. Each installed SQLite edition also contains its source, script, rights, and coverage information. The converter maps book codes and builds indexes. It preserves the source words, including original accents and trailing spaces.
 

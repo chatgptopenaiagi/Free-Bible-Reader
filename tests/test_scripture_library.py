@@ -69,3 +69,15 @@ class LibraryReleaseTests(unittest.TestCase):
         result=service.search('inceput','ronbl','John')
         self.assertGreater(result['total'],0)
         self.assertTrue(any('început' in r['text'].lower() for r in result['results']))
+
+    def test_quick_fts_on_every_installed_pack(self):
+        import re
+        for edition in library.list_editions():
+            path,origin=library.locate(edition['id'])
+            if path.parent.name not in ('standard','extended','modules'):continue
+            with self.subTest(edition=edition['id']),contextlib.closing(library.open_readonly(path)) as db:
+                book,text=db.execute('SELECT book,text FROM Verse ORDER BY rowid LIMIT 1').fetchone()
+                term=re.search(r'[^\W\d_]+',text)[0]
+                result=service.search(term,edition['id'],book)
+                self.assertGreater(result['total'],0)
+                self.assertTrue(result['results'][0]['text'])

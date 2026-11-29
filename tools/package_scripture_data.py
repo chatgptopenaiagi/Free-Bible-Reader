@@ -23,7 +23,7 @@ def main():
         for member,path in files.items():
             archive.write(path,member)
         archive.write(ROOT/'docs/library-manifest.json','library-manifest.json')
-        archive.writestr('READ-ME.txt','Free Bible Reader 0.3.2 language expansion\n\nClose the reader. Extract into a new folder. Copy the extended folder into _internal/data/packs beside the existing standard folder in your 0.3.2 app. Skip files already present. Reopen Bible library. Personal databases belong in your Windows profile.\n')
+        archive.writestr('READ-ME.txt','Free Bible Reader 0.3.3 language expansion\n\nClose the reader. Extract into a new folder. Copy the extended folder into _internal/data/packs beside the existing standard folder in your 0.3.3 app. Skip files already present. Reopen Bible library. Personal databases belong in your Windows profile.\n')
     with zipfile.ZipFile(args.output) as archive:
         for member,path in files.items():
             assert hashlib.sha256(archive.read(member)).digest()==hashlib.sha256(path.read_bytes()).digest()

@@ -1,14 +1,14 @@
 # Verification
 
-## Windows Universal Scripture Library 0.3.2
+## Windows Universal Scripture Library 0.3.3
 
 The reader runs a loopback HTTP service with Python/SQLite and a browser interface. PyInstaller freezes the desktop application, Inno Setup creates the per-user Windows installers, and portable ZIPs include the same runtime. Study documents, annotations, personal databases and publisher modules are stored in the Windows user profile.
 
 The previous stable Windows package provided three 66-book English editions and the 27-book Romanian draft NT. Discovery found four additional SQLite databases for registry and cross-reference research. AOV appears in the phrase research engine. The source data and rights record did not establish an independently distributable complete AOV reading edition. No bundled reading PDFs were found. The catalog previously opened only two named reading databases. The sidebar guessed testament headings from book count and Matthew's position. The new reader discovers its public packs, looks up groups by book identity and queries actual chapter labels.
 
-The external personal source catalog contains 1,161 version records. Its Romanian-language selector yielded two Luke collections identified as Bayash and Ludari. The named Latin-script Cornilescu module was independently acquired from CrossWire. No external private corpus was copied into the public release. The preserved 0.2.0 Windows installation and the separately published Android previews were examined before selecting the unused stable version 0.3.2.
+The external personal source catalog contains 1,161 version records. Its Romanian-language selector yielded two Luke collections identified as Bayash and Ludari. The named Latin-script Cornilescu module was independently acquired from CrossWire. No external private corpus was copied into the public release. The preserved 0.2.0 Windows installation and the separately published Android previews were examined before selecting the unused stable version 0.3.3.
 
-The [release verification receipt](verification/0.3.2.json) records the production installation, portable extractions and automated checks. The [per-edition manifest](library-manifest.json) gives actual counts, source locations and specific gaps. Tests compare all bundled verse texts against the pinned inputs and exercise both boundary chapters of every book through the reader.
+The [release verification receipt](verification/0.3.3.json) records the production installation, portable extractions and automated checks. The [per-edition manifest](library-manifest.json) gives actual counts, source locations and specific gaps. Tests compare all bundled verse texts against the pinned inputs and exercise both boundary chapters of every book through the reader.
 
 ---
 

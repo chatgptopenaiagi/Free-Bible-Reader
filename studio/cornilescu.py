@@ -71,7 +71,7 @@ def install(payload=None):
             library.locate('romcor')
             return {'edition':'romcor','already_installed':True}
         if payload is None:
-            request=urllib.request.Request(URL,headers={'User-Agent':'Free-Bible-Reader/0.3.2'})
+            request=urllib.request.Request(URL,headers={'User-Agent':'Free-Bible-Reader/0.3.3'})
             with urllib.request.urlopen(request,timeout=60) as response:
                 payload=response.read(4_000_001)
         if hashlib.sha256(payload).hexdigest()!=SHA256:
