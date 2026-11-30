@@ -2,6 +2,8 @@
 
 ## 0.4.0 candidate
 
+- Install the verified Cornilescu module atomically on Android filesystems that restrict hard links.
+
 Android Complete and Standard include 22 and six editions. Python core and data now install independently. The Windows distributions remain at 0.3.3.
 
 

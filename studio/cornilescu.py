@@ -6,6 +6,7 @@ The pinned zText book/chapter index uses the SWORD KJV versification.
 from __future__ import annotations
 
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -62,6 +63,26 @@ def verses(archive, books):
         if slot*10!=len(index):raise ValueError('SWORD versification mismatch')
 
 
+def publish_module(tmp, target):
+    """Make a complete SQLite image visible atomically and preserve existing modules."""
+    try:
+        os.link(tmp, target)
+    except FileExistsError:
+        library.locate('romcor')
+    except OSError as error:
+        if os.name != 'posix' or error.errno not in (errno.EACCES, errno.EPERM, errno.EOPNOTSUPP):
+            raise
+        # Android app sandboxes can rename their private files but deny hard links.
+        # The kernel releases this cross-process lock even if the installer exits.
+        import fcntl
+        with (target.parent / '.romcor-install.lock').open('a+b') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if target.exists():
+                library.locate('romcor')
+            else:
+                os.replace(tmp, target)
+
+
 def install(payload=None):
     with LOCK:
         folder=library.data_root()/'modules'
@@ -71,7 +92,7 @@ def install(payload=None):
             library.locate('romcor')
             return {'edition':'romcor','already_installed':True}
         if payload is None:
-            request=urllib.request.Request(URL,headers={'User-Agent':'Free-Bible-Reader/0.3.3'})
+            request=urllib.request.Request(URL,headers={'User-Agent':'Free-Bible-Reader/0.4.0'})
             with urllib.request.urlopen(request,timeout=60) as response:
                 payload=response.read(4_000_001)
         if hashlib.sha256(payload).hexdigest()!=SHA256:
@@ -89,10 +110,7 @@ def install(payload=None):
                 scripture.finish(db)
                 if not db.execute("SELECT 1 FROM Verse WHERE book='Gen' AND chapter='1' AND verse='1' AND text LIKE 'La început%'").fetchone():
                     raise ValueError('Latin-script edition verification failed')
-            try:
-                os.link(tmp,target)  # create-only across simultaneous desktop processes
-            except FileExistsError:
-                library.locate('romcor')
+            publish_module(tmp, target)
         finally:
             tmp.unlink(missing_ok=True)
         return {'edition':'romcor','books':meta['book_count'],'verses':meta['verse_count']}
