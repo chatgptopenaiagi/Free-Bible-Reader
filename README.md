@@ -1,6 +1,6 @@
 # Free Bible Reader
 
-The Android and Python 0.4.0 candidate adds a complete offline mobile library and independently installable Scripture data. [Candidate installation and verification scope](docs/ANDROID-PYTHON-040.md).
+**[Download the Android Complete beta](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.1/Free-Bible-Reader-0.4.0-android-complete-development.apk)** for 22 offline editions in 12 Scripture languages. Beta 1 also includes Android Standard and an offline Python kit. The APKs use a development signing identity. Physical Android testing is pending. [Installation guide](docs/INSTALL-BETA-1.md) · [Beta release notes](docs/RELEASE-0.4.0-beta.1.md).
 
 
 Read **22 offline Bible editions in 12 Scripture languages** with the Complete Library for Windows. Standard includes six editions. Both support English, Romanian and German interfaces, large book and chapter selectors, full-screen reading, local narration, personal notes and parallel comparison.
