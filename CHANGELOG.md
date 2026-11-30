@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 candidate
+
+Android Complete and Standard include 22 and six editions. Python core and data now install independently. The Windows distributions remain at 0.3.3.
+
+
 ## 0.3.3 · Universal Scripture Library
 
 - Added 18 checksum-pinned eBible editions and shipped Standard and Complete Windows libraries. Book selection now uses the current edition’s actual book identities, testament groups and chapter labels.

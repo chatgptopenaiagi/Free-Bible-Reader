@@ -19,7 +19,15 @@ const reader=createReader({translator:t,preferences:prefs,onSelect:inspect,onExp
 function localize(){t.localize(document);document.title=globalThis.FBRPlatform?.variant==='ultimate'?'FREE BIBLE READER ULTIMATE':'FREE BIBLE READER';if(globalThis.FBRPlatform?.variant==='ultimate')document.querySelector('.brand strong').textContent=document.title;if(inspected)$('inspector-context').textContent=t.t('inspector.sourceData');renderSettings();layout.render();}
 t.subscribe(localize);
 if (['complete', 'standard'].includes(globalThis.FBRPlatform?.variant)) {
+  document.body.classList.add('scripture-mobile');
   const quick = $('quick-language');
+  const more = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.dataset.i18n = 'reader.studyTools';
+  summary.textContent = t.t('reader.studyTools');
+  more.className = 'mobile-study-tools';
+  more.append(summary, $('scripture-library'), $('scripture-navigation'));
+  $('reader-navigation').after(more);
   quick.parentElement.hidden = false;
   const syncLanguage = () => { quick.value = prefs.get().interfaceLanguage; };
   syncLanguage();

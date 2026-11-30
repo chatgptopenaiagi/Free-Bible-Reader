@@ -98,3 +98,18 @@ body[data-reading-focus="true"] #reader-focus-toggle { margin-inline-start: 0; b
   .settings-content { overflow: visible; }
   .settings-dialog > footer { position: static; }
 }
+
+/* The two Scripture-only Android editions keep their passage above the fold. */
+.scripture-mobile .main-nav, .scripture-mobile .workspace-choice,
+.scripture-mobile #shortcut-research, .scripture-mobile [data-engine-choice] {display:none}
+.mobile-study-tools summary {cursor:pointer;padding:.6rem .25rem;color:var(--ui-text);font-weight:600}
+@media(max-width:48rem){
+  .scripture-mobile .app-header {display:flex;flex-wrap:nowrap;gap:.3rem;padding:.4rem}
+  .scripture-mobile .brand {min-width:0;flex:1}
+  .scripture-mobile .brand strong {white-space:normal;line-height:1.1}
+  .scripture-mobile .header-actions {display:flex;width:auto;gap:.25rem}
+  .scripture-mobile .reader-language select {max-width:6.8rem}
+  .scripture-mobile #reader-navigation {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.7fr);gap:.35rem}
+  .scripture-mobile #reader-navigation label {min-width:0;grid-column:auto}
+  .scripture-mobile #reader-navigation select {width:100%;min-width:0}
+}

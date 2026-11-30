@@ -1,5 +1,8 @@
 # Translation catalog
 
+The 0.4.0 Android Complete and Python library use these same 22 bundled editions. Android Standard uses the six Standard entries. The optional publisher edition stays separate.
+
+
 Complete Library includes 22 editions in 12 languages. The Standard distribution contains six of those editions. A personal installation from CrossWire adds the Latin-script Cornilescu edition to either distribution. Verse counts cover nonempty native records. A source range counts once. The machine-readable catalog lists each missing locator, source and edition's scope. [Library manifest](library-manifest.json)
 
 ## Installed translations

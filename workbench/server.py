@@ -98,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/reader/chapter':return self.send(200,reader.chapter(edition,options.get('book',['John'])[0],options.get('chapter',['1'])[0]))
             except (ValueError,TypeError) as error:return self.send(400,{'status':'QUERY_ERROR','error':str(error)})
             except (OSError,Exception) as error:return self.send(500,{'status':'QUERY_ERROR','error':'READER_UNAVAILABLE'})
-        if path=='/api/health':return self.send(200,{'status':'OK','scope':'FREE BIBLE READER local application','product':'FREE BIBLE READER','version':getattr(self.server,'product_version','0.3.3'),'variant':getattr(self.server,'product_variant','desktop'),'lab_engines_available':getattr(self.server,'product_variant','desktop')!='lite','reader_available':reader.DATABASE.exists(),'allowed_engine':self.server.allowed_engine,'pid':os.getpid(),'bind':'127.0.0.1','contract_version':'1.0'})
+        if path=='/api/health':return self.send(200,{'status':'OK','scope':'FREE BIBLE READER local application','product':'FREE BIBLE READER','version':getattr(self.server,'product_version','0.3.3'),'variant':getattr(self.server,'product_variant','desktop'),'lab_engines_available':getattr(self.server,'product_variant','desktop') not in ('lite','standard','complete'),'reader_available':reader.DATABASE.exists(),'allowed_engine':self.server.allowed_engine,'pid':os.getpid(),'bind':'127.0.0.1','contract_version':'1.0'})
         if path=='/api/editions':return self.send(200,{'editions':hub.editions(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('all',['false'])[0]=='true')})
         if path=='/api/books':
             with contextlib.closing(reference.connect_registry()) as db:rows=db.execute('SELECT osis,chapters_json FROM BookRegistry WHERE native_source_code IS NOT NULL ORDER BY book_order').fetchall()
@@ -112,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size=int(self.headers.get('Content-Length','0'))
             path=urllib.parse.urlsplit(self.path).path
-            if getattr(self.server,'product_variant','desktop')=='lite' and path in ('/api/query','/api/compare','/api/resolve'):
+            if getattr(self.server,'product_variant','desktop') in ('lite','standard','complete') and path in ('/api/query','/api/compare','/api/resolve'):
                 return self.send(501,{'code':'FEATURE_UNAVAILABLE','error':'Research databases are included in Ultimate'})
             if path=='/api/studio/upload':
                 return self.send(200,studio_api.upload(self.rfile,size,urllib.parse.unquote(self.headers.get('X-Filename','source.sqlite'))))
