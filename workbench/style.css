@@ -113,3 +113,9 @@ body[data-reading-focus="true"] #reader-focus-toggle { margin-inline-start: 0; b
   .scripture-mobile #reader-navigation label {min-width:0;grid-column:auto}
   .scripture-mobile #reader-navigation select {width:100%;min-width:0}
 }
+
+.scripture-mobile #explore-verse {display:none}
+@media(max-width:40rem){
+  .scripture-mobile #reader-comparison .parallel-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  .scripture-mobile #reader-comparison .comparison-edition {min-width:0;max-width:100%}
+}
