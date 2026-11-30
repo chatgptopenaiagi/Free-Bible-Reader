@@ -16,7 +16,7 @@ const make=(code='en',options={})=>createTranslator(code,{loader:async language=
 
 await test('Exact key and placeholder parity, frontend manifest and plain text',()=>{
  const report=validateCatalogs(dictionaries,{requiredKeys:required});assert.equal(report.valid,true,JSON.stringify(report.errors));
- assert.equal(report.keyCount,521);for(const d of Object.values(dictionaries))assert.equal(Object.keys(d).filter(k=>k.startsWith('books.')).length,66);
+ assert.equal(report.keyCount,542);for(const d of Object.values(dictionaries))assert.equal(Object.keys(d).filter(k=>k.startsWith('books.')).length,66);
 });
 await test('Regional selection and only three enabled UI languages',()=>{
  assert.deepEqual(LANGUAGES.map(x=>x.id),['en','ro','de']);assert.equal(resolveLanguage(' RO_ro ').language,'ro');
