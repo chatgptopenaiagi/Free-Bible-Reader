@@ -83,9 +83,10 @@ include-package-data = true
         dist.mkdir()
         for folder in (core, library):
             code = "import setuptools.build_meta as b, sys; b.build_wheel(sys.argv[1])"
-            if folder == core:
-                code += "; b.build_sdist(sys.argv[1])"
             subprocess.run([sys.executable,"-I","-c",code,str(dist)],cwd=folder,check=True,timeout=900)
+        subprocess.run([sys.executable,"-I","-c","import setuptools.build_meta as b, sys; b.build_sdist(sys.argv[1])",str(dist)],cwd=core,check=True,timeout=900)
+        if len(list(dist.glob("*.whl"))) != 2 or len(list(dist.glob("*.tar.gz"))) != 1:
+            raise RuntimeError("The backend must produce two wheels and a core source archive")
         bundle = dist/f"Free-Bible-Reader-{VERSION}-python-offline.zip"
         with zipfile.ZipFile(bundle, "x", compression=zipfile.ZIP_STORED) as archive:
             for path in sorted(dist.glob("*.whl")):
