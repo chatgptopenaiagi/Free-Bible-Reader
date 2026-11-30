@@ -43,14 +43,14 @@ export function createReader({translator:t,preferences=null,onSelect=()=>{},onEx
   }
   function renderLibrary(){
     if(!catalog)return;const filter=$('library-filter').value.toLocaleLowerCase(t.language),container=$('library-books');container.replaceChildren();
-    catalog.books.forEach((book,index)=>{if(filter&&!`${labelBook(book)} ${book.name} ${book.id}`.toLocaleLowerCase(t.language).includes(filter))return;
+    catalog.books.forEach((book,index)=>{if($('testament-filter').value && book.testament!==$('testament-filter').value)return;if(filter&&!`${labelBook(book)} ${book.name} ${book.id}`.toLocaleLowerCase(t.language).includes(filter))return;
       if(!filter && book.testament!==catalog.books[index-1]?.testament)container.append(el('h3',t.t(({OT:'reader.oldTestament',NT:'reader.newTestament',DC:'reader.deuterocanon'})[book.testament]||'reader.libraryHeading'),'library-group'));
       const button=el('button',labelBook(book),'library-book');button.type='button';button.dataset.book=book.id;button.setAttribute('aria-current',String(book.id===$('reader-book').value));
       button.addEventListener('click',()=>{chooseBook(book.id);document.dispatchEvent(new CustomEvent('reader-library-select'));});container.append(button);
     });
   }
   function renderCatalog(edition=current?.edition.id||$('reader-edition').value||'web',book=current?.book||$('reader-book').value||'John',chapter=current?.chapter||$('reader-chapter').value||1){
-    if(!catalog)return;options($('reader-edition'),catalog.editions.map(e=>[e.id,e.name]),edition);options($('reader-book'),catalog.books.map(b=>[b.id,labelBook(b)]),book);renderChapters(chapter);renderLibrary();
+    if(!catalog)return;options($('reader-edition'),catalog.editions.map(e=>[e.id,e.metadata?.completeness ? e.name+' · '+e.metadata.completeness : e.name]),edition);options($('reader-book'),catalog.books.map(b=>[b.id,labelBook(b)]),book);renderChapters(chapter);renderLibrary();
     const source=currentEdition();$('sidebar-edition').textContent=source?.name||'';$('sidebar-license').textContent=typeof source?.license==='object'?JSON.stringify(source.license):source?.license||'';$('reader-edition-label').textContent=source?.name||'';
   }
   function renderSelection(){
@@ -107,7 +107,7 @@ export function createReader({translator:t,preferences=null,onSelect=()=>{},onEx
   function setFocus(active){captureViewport();document.body.dataset.readingFocus=String(active);const button=$('reader-focus-toggle');if(button){button.dataset.i18n=active?'reader.exitFocus':'reader.focus';button.textContent=t.t(button.dataset.i18n);button.setAttribute('aria-pressed',String(active));}document.dispatchEvent(new CustomEvent('reader-focus-change',{detail:active}));reveal();}
   $('reader-navigation').addEventListener('submit',event=>event.preventDefault());
   $('reader-edition').addEventListener('change',()=>{captureViewport();const old=position(),edition=$('reader-edition').value;clearSearch();navigate({...old,edition,book:old?.book||'John',chapter:old?.chapter||1,verse:old?.verse??null,selectedVerse:old?.selectedVerse??null});});
-  $('reader-book').addEventListener('change',()=>{renderChapters(1);chooseBook($('reader-book').value);});$('reader-chapter').addEventListener('change',()=>load());$('library-filter').addEventListener('input',renderLibrary);
+  $('reader-book').addEventListener('change',()=>{renderChapters(1);chooseBook($('reader-book').value);});$('reader-chapter').addEventListener('change',()=>load());$('library-filter').addEventListener('input',renderLibrary);$('testament-filter').addEventListener('change',renderLibrary);
   for(const suffix of ['', '-bottom']){$('reader-previous'+suffix)?.addEventListener('click',()=>current?.previous&&load(current.previous.book,current.previous.chapter));$('reader-next'+suffix)?.addEventListener('click',()=>current?.next&&load(current.next.book,current.next.chapter));}
   $('reader-search-input').maxLength=200;$('reader-search-form').addEventListener('submit',event=>{event.preventDefault();search.start({query:$('reader-search-input').value,edition:$('reader-edition').value,book:$('reader-search-book').checked?$('reader-book').value:null});});
   $('reader-search-toggle')?.addEventListener('click',()=>openSearch());$('reader-search-drawer')?.addEventListener('toggle',()=>$('reader-search-toggle')?.setAttribute('aria-expanded',String($('reader-search-drawer').open)));

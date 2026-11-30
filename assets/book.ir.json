@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "title": "Free Bible Reader",
+  "coordinates": "top-left-y-down",
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "background": "none",
+  "tokens": {
+    "colors": {}
+  },
+  "layers": [
+    {
+      "id": "book",
+      "shapes": [
+        {
+          "type": "rect",
+          "geometry": {
+            "width": 512.0,
+            "height": 512.0,
+            "rx": 100.0
+          },
+          "style": {
+            "fill": "#184e56"
+          }
+        },
+        {
+          "type": "path",
+          "geometry": {
+            "d": "M80 126c76-21 122-10 176 22 54-32 100-43 176-22v258c-76-21-122-10-176 22-54-32-100-43-176-22z"
+          },
+          "style": {
+            "fill": "#f6f1df"
+          }
+        },
+        {
+          "type": "path",
+          "geometry": {
+            "d": "M256 148v258"
+          },
+          "style": {
+            "stroke": "#b18b42",
+            "stroke-width": 10.0
+          }
+        },
+        {
+          "type": "path",
+          "geometry": {
+            "d": "M118 178c37-7 62-2 96 13M118 222c37-7 62-2 96 13M118 266c37-7 62-2 96 13M298 191c34-15 59-20 96-13M298 235c34-15 59-20 96-13M298 279c34-15 59-20 96-13"
+          },
+          "style": {
+            "fill": "none",
+            "stroke": "#587b79",
+            "stroke-width": 9.0
+          }
+        }
+      ]
+    }
+  ]
+}

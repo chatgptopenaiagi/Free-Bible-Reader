@@ -217,7 +217,7 @@ def start(asset_root, private_root, variant, session_token):
     global _server, _thread
     if _server is not None:
         return _server.server_port
-    if variant not in {'lite','ultimate'} or len(session_token) < 32:
+    if variant not in {'lite','ultimate','standard','complete'} or len(session_token) < 32:
         raise ValueError('INVALID_ANDROID_RUNTIME_CONFIGURATION')
     os.environ['FBR_ASSET_ROOT'] = str(Path(asset_root).resolve())
     os.environ['FBR_PARSER'] = 'portable'

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "free-bible-reader"
-version = "0.3.3"
+version = "0.4.0"
 description = "Offline multilingual Bible reading, personal SQLite libraries, research and documents"
 readme = "PYTHON-PACKAGE.md"
 requires-python = ">=3.11"
@@ -33,7 +33,7 @@ include-package-data = true
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["free_bible_reader*", "reader", "studio", "bridge", "engines", "engines.visual", "engines.aggregate", "engines.phrase", "workbench"]
-exclude = ["tests*", "repositories*", "build*", "android*"]
+exclude = ["free_bible_reader_library*", "tests*", "repositories*", "build*", "android*"]
 namespaces = false
 
 [tool.setuptools.package-data]

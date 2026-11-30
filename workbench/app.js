@@ -18,6 +18,17 @@ const research=createResearch({translator:t,preferences:prefs,onInspect:inspect}
 const reader=createReader({translator:t,preferences:prefs,onSelect:inspect,onExplore:selection=>{layout.setMode('dual');let notice=$('research-source-notice');if(!notice){notice=el('p',undefined,'notice');notice.id='research-source-notice';notice.dataset.i18n='reader.researchCoordinateNotice';$('query-form').before(notice);}notice.textContent=t.t('reader.researchCoordinateNotice');research.open(selection.reference);}});
 function localize(){t.localize(document);document.title=globalThis.FBRPlatform?.variant==='ultimate'?'FREE BIBLE READER ULTIMATE':'FREE BIBLE READER';if(globalThis.FBRPlatform?.variant==='ultimate')document.querySelector('.brand strong').textContent=document.title;if(inspected)$('inspector-context').textContent=t.t('inspector.sourceData');renderSettings();layout.render();}
 t.subscribe(localize);
+if (['complete', 'standard'].includes(globalThis.FBRPlatform?.variant)) {
+  const quick = $('quick-language');
+  quick.parentElement.hidden = false;
+  const syncLanguage = () => { quick.value = prefs.get().interfaceLanguage; };
+  syncLanguage();
+  t.subscribe(syncLanguage);
+  quick.addEventListener('change', () => {
+    prefs.set({interfaceLanguage: quick.value});
+  });
+}
+
 function syncSidebar(){const mobile=isMobile(),focused=document.body.dataset.readingFocus==='true'&&prefs.get().workspaceLayout==='reading',visible=!focused&&(mobile?mobileSidebarOpen:prefs.get().panelVisibility.sidebar!==false);document.body.dataset.sidebar=String(visible);$('sidebar-toggle').setAttribute('aria-expanded',String(visible));$('main-workspace').inert=mobile&&visible;document.querySelector('.app-header').inert=mobile&&visible;$('sidebar-backdrop').hidden=!visible||!mobile;$('library-sidebar').inert=!visible;$('library-sidebar').setAttribute('aria-hidden',String(!visible));if(mobile&&visible){$('library-sidebar').setAttribute('role','dialog');$('library-sidebar').setAttribute('aria-modal','true');}else{$('library-sidebar').removeAttribute('role');$('library-sidebar').removeAttribute('aria-modal');}}
 function sidebar(visible){if(isMobile()){mobileSidebarOpen=visible;syncSidebar();}else prefs.set({panelVisibility:{sidebar:visible}});if(visible&&isMobile())$('library-filter').focus();else if(!visible)$('sidebar-toggle').focus();}
 $('sidebar-toggle').addEventListener('click',()=>{if(document.body.dataset.readingFocus==='true'){ $('reader-focus-toggle').click();sidebar(true);return;}sidebar(isMobile()?!mobileSidebarOpen:prefs.get().panelVisibility.sidebar===false);});$('sidebar-close').addEventListener('click',()=>sidebar(false));$('sidebar-backdrop').addEventListener('click',()=>sidebar(false));document.addEventListener('reader-library-select',()=>{if(isMobile())sidebar(false);layout.open('reader');});

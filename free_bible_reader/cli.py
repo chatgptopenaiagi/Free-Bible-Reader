@@ -33,6 +33,10 @@ def parser():
     read.add_argument("--language", default="en")
     read.add_argument("--book")
     read.add_argument("--chapter")
+    compare = sub.add_parser("compare", help="Show the two native chapter texts side by side in JSON")
+    compare.add_argument("book")
+    compare.add_argument("chapter")
+    compare.add_argument("editions", nargs=2)
     search = sub.add_parser("search", help="Search installed editions without rewriting source text")
     search.add_argument("query")
     search.add_argument("--edition", default="web")
@@ -108,6 +112,8 @@ def main(argv=None):
         elif command == "search":
             _print(services.search(args.query, edition=args.edition, book=args.book, mode=args.mode,
                 diacritics=args.diacritics, limit=args.limit, offset=args.offset))
+        elif command == "compare":
+            _print(services.compare(args.book, args.chapter, *args.editions))
         elif command == "parse":
             _print(services.parse_reference(args.reference, args.language))
         elif command == "research":

@@ -3,6 +3,7 @@ android {
     namespace 'com.freebiblereader.android'
     compileSdk 36
     defaultConfig {
+        manifestPlaceholders = [launcherIcon: '@drawable/app_icon', launcherTheme: '@android:style/Theme.Material.Light.NoActionBar']
         minSdk 26
         targetSdk 36
         versionCode 300
@@ -12,8 +13,14 @@ android {
     }
     flavorDimensions += 'edition'
     productFlavors {
+        standard { dimension 'edition'; applicationId 'com.freebiblereader.standard'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 400; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Standard'; buildConfigField 'String','PRODUCT_VARIANT','"standard"' }
+        complete { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 400; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Complete'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
         lite { dimension 'edition'; applicationId 'com.freebiblereader.lite'; resValue 'string','app_name','Free Bible Reader Lite'; buildConfigField 'String','PRODUCT_VARIANT','"lite"' }
         ultimate { dimension 'edition'; applicationId 'com.freebiblereader.ultimate'; versionCode 301; versionName '0.3.1-beta.1'; resValue 'string','app_name','Free Bible Reader Ultimate'; buildConfigField 'String','PRODUCT_VARIANT','"ultimate"' }
+    }
+    sourceSets {
+        standard.res.srcDir 'src/library/res'
+        complete.res.srcDir 'src/library/res'
     }
     buildFeatures { buildConfig true; resValues true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
@@ -24,7 +31,7 @@ android {
 chaquopy {
     defaultConfig {
         version '3.14'
-        buildPython(project.findProperty('buildPython') ?: System.getenv('FBR_BUILD_PYTHON') ?: 'C:/Users/LOVE/AppData/Local/Programs/Python/Python314/python.exe')
+        buildPython(project.findProperty('buildPython') ?: System.getenv('FBR_BUILD_PYTHON') ?: 'python3.14')
         pyc { src = false }
     }
 }

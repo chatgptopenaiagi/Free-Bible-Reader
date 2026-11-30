@@ -73,7 +73,7 @@ def main():
     parser.add_argument('--publisher',action='store_true')
     args=parser.parse_args()
     editions=[audit(e) for e in library.list_editions() if e['origin']=='bundled' or (args.publisher and e['origin']=='publisher')]
-    result={'version':'0.3.3','scope':'Verified readable verse records. Native verse ranges count once. Empty source labels are excluded.',
+    result={'version':__import__('free_bible_reader').__version__,'scope':'Verified readable verse records. Native verse ranges count once. Empty source labels are excluded.',
             'editions':editions,'totals':{k:sum(e[k] for e in editions) for k in ('books','chapters','verses','stored_rows','reader_boundary_checks')}}
     args.output.parent.mkdir(exist_ok=True,parents=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n','utf-8')

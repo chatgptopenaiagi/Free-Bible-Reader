@@ -151,3 +151,9 @@ def capabilities():
         "documents": {n: find_spec(n) is not None for n in ("docx", "reportlab")},
         "windows_native_speech": sys.platform == "win32",
         "parser": "Explicit platform delegate, optional pinned upstream Node parser, or strict portable EN/RO/DE fallback"}
+
+
+def compare(book, chapter_label, first, second):
+    """Return both native chapters with their original numbering and attribution."""
+    return {"book": book, "chapter": chapter_label,
+            "chapters": [chapter(edition, book, chapter_label) for edition in (first, second)]}

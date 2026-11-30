@@ -25,6 +25,10 @@ def asset_root() -> Path:
     packaged = Path(__file__).resolve().parent / "assets"
     if (packaged / "data" / "reader.sqlite").is_file():
         return packaged
+    from importlib.util import find_spec
+    library = find_spec("free_bible_reader_library")
+    if library and library.origin:
+        return Path(library.origin).resolve().parent
     return source
 
 
