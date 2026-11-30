@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.4.0",
   "scope": "Verified readable verse records. Native verse ranges count once. Empty source labels are excluded.",
   "editions": [
     {
