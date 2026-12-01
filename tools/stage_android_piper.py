@@ -9,7 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIED_APKS = {
     "3afbbd221015519c874bcd7ed3dc5df2865d801df7ea492dc7d4ecdefedd2c87",  # IVS Standard
-    "003a41222459f39afcc4bd293e482d93d648342ffb73808d1b4c4aecc27184d7",  # FBR Complete Audio beta 2
+    "947233e01ea72883b3023da17fd02858752114fdad77f784efecc00f49be7cda",  # FBR Complete Audio beta 2
 }
 BUNDLED = {"ro_RO-mihai-medium", "de_DE-thorsten-medium", "en_US-lessac-medium"}
 # French is available for individual installation after the three priority voices.

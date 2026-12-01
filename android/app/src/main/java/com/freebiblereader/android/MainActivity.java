@@ -38,7 +38,15 @@ public class MainActivity extends Activity {
                 File legacy=new File(getFilesDir(),"bundle/0.3.0-"+BuildConfig.PRODUCT_VARIANT);
                 bundleRoot=legacy.isDirectory()?legacy:new File(getFilesDir(),"bundle/"+BuildConfig.PRODUCT_VARIANT);
                 extractResources(bundleRoot);
-                if(!Python.isStarted())Python.start(new AndroidPlatform(this));
+                if(!Python.isStarted()){
+                    AndroidPlatform platform=new AndroidPlatform(this);
+                    // Chaquopy 17.2 selects the first device ABI with packaged assets.
+                    // An explicit Android ABI override can select a different native runtime.
+                    String nativeAbi=new File(getApplicationInfo().nativeLibraryDir).getName();
+                    if("arm64".equals(nativeAbi))AndroidPlatform.ABI="arm64-v8a";
+                    else if("x86_64".equals(nativeAbi))AndroidPlatform.ABI="x86_64";
+                    Python.start(platform);
+                }
                 Python py=Python.getInstance();
                 py.getModule("sys").get("path").callAttr("insert",0,bundleRoot.toString());
                 if(BuildConfig.DEBUG&&getIntent().getBooleanExtra("poc",false)) {
