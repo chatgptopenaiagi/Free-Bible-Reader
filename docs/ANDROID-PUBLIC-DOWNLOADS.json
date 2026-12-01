@@ -1,0 +1,342 @@
+{
+  "repository": "https://github.com/chatgptopenaiagi/Free-Bible-Reader",
+  "release": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.4.0-beta.2",
+  "source_commit": "dff7aa430d28c480fcc9e2e2a07ea326e756a322",
+  "published_at": "2026-12-01T09:19:34Z",
+  "verified_utc": "2026-12-01T09:28:46.372813+00:00",
+  "method": "Full public HTTPS GET for each asset without GitHub credentials. Byte counts and SHA-256 digests were compared with the tested local release files.",
+  "tag": "v0.4.0-beta.2",
+  "anonymous_downloads": true,
+  "passed": 32,
+  "failed": 0,
+  "assets": [
+    {
+      "file": "APK-MANIFEST.json",
+      "bytes": 8683,
+      "sha256": "c640e14417ded6bae2b5244a0fd20caf96673c818089992218ebdfb83d9e8739",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/APK-MANIFEST.json",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 3.14,
+      "anonymous": true
+    },
+    {
+      "file": "Free-Bible-Reader-0.4.0-android-complete-audio.apk",
+      "bytes": 390704211,
+      "sha256": "947233e01ea72883b3023da17fd02858752114fdad77f784efecc00f49be7cda",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete-audio.apk",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 540.02,
+      "anonymous": true
+    },
+    {
+      "file": "Free-Bible-Reader-0.4.0-android-complete.apk",
+      "bytes": 215720264,
+      "sha256": "7d606d052655f5e3cd4464fc018a3b75537b87b08bb047b7f685f1095e328899",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete.apk",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 344.79,
+      "anonymous": true
+    },
+    {
+      "file": "Free-Bible-Reader-0.4.0-android-standard.apk",
+      "bytes": 130083079,
+      "sha256": "a4cb5f822986697382eecdaf38167a54173c65878cc81f1bed1549ecb83847bd",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-standard.apk",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 201.88,
+      "anonymous": true
+    },
+    {
+      "file": "INSTALL-ANDROID.md",
+      "bytes": 5530,
+      "sha256": "d75be9dd9d207ae9ed8d686087a11edd36e8ca77765a2f782e5122e719056934",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/INSTALL-ANDROID.md",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.89,
+      "anonymous": true
+    },
+    {
+      "file": "LIBRARY-MANIFEST.json",
+      "bytes": 32026,
+      "sha256": "ab80681ad1c14cd3dd4b422659048579c69a50c0256bac9f1b91f9ef16bf4b27",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/LIBRARY-MANIFEST.json",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.6,
+      "anonymous": true
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "bytes": 2775,
+      "sha256": "b891cfcd3a179d76029b6b5cbbd0bfa7a3b4a45454e539a7888b53387867e53b",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/SHA256SUMS.txt",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 7.89,
+      "anonymous": true
+    },
+    {
+      "file": "VERIFICATION.json",
+      "bytes": 16097,
+      "sha256": "f02c70f9e0f912317c6f61854420d428907a96dba6ec25a545295f07b42ae21d",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/VERIFICATION.json",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.63,
+      "anonymous": true
+    },
+    {
+      "file": "VOICE-CATALOG.md",
+      "bytes": 2899,
+      "sha256": "4bd7409fea106d3cd66d6dbd436ae1d3426383682b6afff3a9d6c2499644a53f",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/VOICE-CATALOG.md",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 3.08,
+      "anonymous": true
+    },
+    {
+      "file": "audiobooks.png",
+      "bytes": 148355,
+      "sha256": "bc607139548f5fde2255c24035fd60d0a7cae19ebd45520753bd47abab4d51fc",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/audiobooks.png",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 4.78,
+      "anonymous": true
+    },
+    {
+      "file": "bible-ces1613.sqlite",
+      "bytes": 12128256,
+      "sha256": "6c915dc1657617d0cd1752ca799767ebc68be58d180c95a8950ea3b3d83d1a1e",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-ces1613.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 19.85,
+      "anonymous": true
+    },
+    {
+      "file": "bible-deuelo.sqlite",
+      "bytes": 12689408,
+      "sha256": "69845eb51e62f8afb15278627455f288865411630ac3f319cfa340906193d847",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-deuelo.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 13.8,
+      "anonymous": true
+    },
+    {
+      "file": "bible-deutkw.sqlite",
+      "bytes": 13242368,
+      "sha256": "98062b21e0909f40e92cdd2b843c8e78001739f99815414c3d9f4344f6e42cde",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-deutkw.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 31.44,
+      "anonymous": true
+    },
+    {
+      "file": "bible-eng-asv.sqlite",
+      "bytes": 12029952,
+      "sha256": "d91e437ed141ef7f12bd5308d5df2ab06a703751ccdcb33f41fd430daead7256",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-eng-asv.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 20.05,
+      "anonymous": true
+    },
+    {
+      "file": "bible-fraLSG.sqlite",
+      "bytes": 12779520,
+      "sha256": "99d15c5091ebc788106965c1fafbf1714aec05e6a6a01f9f048e243e578ae92a",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-fraLSG.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 17.57,
+      "anonymous": true
+    },
+    {
+      "file": "bible-frajnd.sqlite",
+      "bytes": 13193216,
+      "sha256": "33b2433c5e764379be10c86ad7af4592fa8d4b8a1cf117d200340023e3cc2f0e",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-frajnd.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 24.53,
+      "anonymous": true
+    },
+    {
+      "file": "bible-grc-tisch.sqlite",
+      "bytes": 3923968,
+      "sha256": "0083a25af8a51dd357ea6551b9e0a170a380497f6c20c1a8a83d90a1abfbb593",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-grc-tisch.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 4.19,
+      "anonymous": true
+    },
+    {
+      "file": "bible-grcbrent.sqlite",
+      "bytes": 15482880,
+      "sha256": "015d063165f39eec7ef2984165d857d710696052105f2d78002ee51984057bd9",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-grcbrent.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 12.29,
+      "anonymous": true
+    },
+    {
+      "file": "bible-grctr.sqlite",
+      "bytes": 3862528,
+      "sha256": "83bf1afee1359b4e99d3aa52bda3ac33efffda695171eb509d2348eb36ed8b8e",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-grctr.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 7.5,
+      "anonymous": true
+    },
+    {
+      "file": "bible-hbo.sqlite",
+      "bytes": 11522048,
+      "sha256": "f81debe15d0a0cabea47712993c2ee2c90648981dbd93790561052d32b754077",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-hbo.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 12.45,
+      "anonymous": true
+    },
+    {
+      "file": "bible-ita1885.sqlite",
+      "bytes": 12922880,
+      "sha256": "2bb8e205a8613f638331dd19bb2aae2516cdd8c8af957f72b4bed78a26dea6eb",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-ita1885.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 15.96,
+      "anonymous": true
+    },
+    {
+      "file": "bible-ita1927.sqlite",
+      "bytes": 13271040,
+      "sha256": "21118f927c35732edea8718c2fc0e7612e7d60e13bc25fe682e7544aa1e4434a",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-ita1927.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 17.4,
+      "anonymous": true
+    },
+    {
+      "file": "bible-latVUC.sqlite",
+      "bytes": 12816384,
+      "sha256": "23030243d04fe2f2e9cea2108ddae2d02d6d3c5a62abd87369c374e8420d165a",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-latVUC.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 10.79,
+      "anonymous": true
+    },
+    {
+      "file": "bible-russyn.sqlite",
+      "bytes": 14290944,
+      "sha256": "8ab99021838ec5fb7ad5e71f64ac93e72c4f0eb8729b59e3c5ab9fe7eed16bec",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-russyn.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 10.62,
+      "anonymous": true
+    },
+    {
+      "file": "bible-spaRV1909.sqlite",
+      "bytes": 12521472,
+      "sha256": "c764aeae311906e200f0c0628a58332b1f9a653e6c759256be3a13cb078fae22",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-spaRV1909.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 16.77,
+      "anonymous": true
+    },
+    {
+      "file": "bible-ukr1871.sqlite",
+      "bytes": 14843904,
+      "sha256": "929629c5e6da1296efad3bc90308646d8b69b81d6d5557ce3c4273e73c93bb46",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/bible-ukr1871.sqlite",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 31.57,
+      "anonymous": true
+    },
+    {
+      "file": "book-picker.png",
+      "bytes": 154311,
+      "sha256": "4cbfa14a6f611388925c142a1c5b525b0dc22dc0452a3a889984a2c582e2164e",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/book-picker.png",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.55,
+      "anonymous": true
+    },
+    {
+      "file": "de_DE-thorsten-medium.zip",
+      "bytes": 58305496,
+      "sha256": "fa43ad71249432698cb7fae510fc72545363f7c9b01d6c199291e63e55468068",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/de_DE-thorsten-medium.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 65.4,
+      "anonymous": true
+    },
+    {
+      "file": "en_US-lessac-medium.zip",
+      "bytes": 58401766,
+      "sha256": "2daf330aeae4c12bf5ec447029c16815c6681e06af91890dad47137662eacde6",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/en_US-lessac-medium.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 75.72,
+      "anonymous": true
+    },
+    {
+      "file": "final-reader.png",
+      "bytes": 215830,
+      "sha256": "4ae2c3f6cc72173c925f9b07ae97dbfaf06548322ef6bea21837529d1a521b35",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/final-reader.png",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 6.66,
+      "anonymous": true
+    },
+    {
+      "file": "parallel.png",
+      "bytes": 203575,
+      "sha256": "25b66f43a811241c67b79f8b8bd69cadd03436b21213300708e007baf843f76d",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/parallel.png",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 2.45,
+      "anonymous": true
+    },
+    {
+      "file": "ro_RO-mihai-medium.zip",
+      "bytes": 58285054,
+      "sha256": "48ade33be9723b64b9a29581a8f3bd06fab5c657fc832749a0ba7de316ea014f",
+      "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/ro_RO-mihai-medium.zip",
+      "status": "PASS",
+      "attempt": 1,
+      "elapsed_seconds": 56.66,
+      "anonymous": true
+    }
+  ],
+  "standard_optional_translation_install": {
+    "method": "Final Standard APK installed the French Louis Segond pack from the public release and read and searched it on the Android emulator.",
+    "after": 8,
+    "before": 7,
+    "edition": "fraLSG",
+    "firstRecordSha256": "da26f46e8db9077fe3f99ebf13099be18631c759e4ffc9c1dbd45e0924f69748",
+    "searchHits": 3637
+  }
+}

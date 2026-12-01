@@ -1,7 +1,24 @@
 # Free Bible Reader
 
-**[Download the Android Complete beta](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.1/Free-Bible-Reader-0.4.0-android-complete-development.apk)** for 22 offline editions in 12 Scripture languages. Beta 1 also includes Android Standard and an offline Python kit. The APKs use a development signing identity. Physical Android testing is pending. [Installation guide](docs/INSTALL-BETA-1.md) · [Beta release notes](docs/RELEASE-0.4.0-beta.1.md).
+## ANDROID DOWNLOAD
 
+**Complete Audio** includes the full Scripture library and offline Romanian, German and English neural narration. Tap a link on your Android phone to download the APK directly.
+
+| Download | Size | Included offline |
+| --- | ---: | --- |
+| [**DOWNLOAD COMPLETE AUDIO BIBLE APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete-audio.apk) | 372.60 MiB (390,704,211 bytes) | 22 Bible editions in 12 languages · Mihai, Thorsten and Lessac |
+| [**DOWNLOAD COMPLETE APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete.apk) | 205.73 MiB (215,720,264 bytes) | 22 Bible editions in 12 languages · install voices individually |
+| [**DOWNLOAD STANDARD APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-standard.apk) | 124.06 MiB (130,083,079 bytes) | Six Bible editions in three languages · install more editions and voices individually |
+
+**Optional voice packs.** Download a ZIP for offline import in Voice Manager.
+
+[DOWNLOAD ROMANIAN VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/ro_RO-mihai-medium.zip) · 55.58 MiB | [DOWNLOAD GERMAN VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/de_DE-thorsten-medium.zip) · 55.60 MiB | [DOWNLOAD ENGLISH VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/en_US-lessac-medium.zip) · 55.70 MiB
+
+[BROWSE ADDITIONAL VOICES](docs/VOICE-CATALOG.md) · [BROWSE BIBLE TRANSLATIONS](docs/TRANSLATIONS.md) · [ANDROID INSTALLATION GUIDE](docs/INSTALL-ANDROID.md)
+
+Android 8.0+ (API 26), **arm64-v8a** or **x86_64**. This 0.4.0 testing prerelease uses the beta.1 development certificate. Complete and Complete Audio update each other in place. The three priority voices passed offline playback on an x86_64 emulator and through Android’s ARM64 translation layer. Physical-device testing is pending. [Release, screenshots and checksums](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.4.0-beta.2) · [Anonymous APK download verification](docs/ANDROID-PUBLIC-DOWNLOADS.json)
+
+## Windows downloads
 
 Read **22 offline Bible editions in 12 Scripture languages** with the Complete Library for Windows. Standard includes six editions. Both support English, Romanian and German interfaces, large book and chapter selectors, full-screen reading, local narration, personal notes and parallel comparison.
 
