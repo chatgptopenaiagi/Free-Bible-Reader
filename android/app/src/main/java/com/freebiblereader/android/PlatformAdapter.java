@@ -37,6 +37,7 @@ public final class PlatformAdapter {
                 case "speech.engine.select" -> AndroidSpeechEngines.select(payload);
                 case "playback.start","playback.pause","playback.resume","playback.stop","playback.status","playback.volume" -> NativeAudioPlayer.invoke(operation,payload);
                 case "speech.synthesize" -> synthesize(payload);
+                case "reader.audio" -> neural().getClass().getMethod("command", JSONObject.class).invoke(neural(),payload);
                 case "speech.cancel" -> cancel(payload);
                 case "app.quit" -> quit();
                 case "app.info" -> new JSONObject().put("variant",BuildConfig.PRODUCT_VARIANT).put("application_id",BuildConfig.APPLICATION_ID).put("version",BuildConfig.VERSION_NAME);
@@ -64,23 +65,34 @@ public final class PlatformAdapter {
     private static JSONObject save(JSONObject p)throws Exception {
         synchronized(pickerLock){File source=privateFile(p.getString("source"));Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(p.optString("mime","application/octet-stream")).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,p.optString("filename",source.getName()));
             Pending result=launch(intent);if(result.result!=Activity.RESULT_OK||result.data==null||result.data.getData()==null)return new JSONObject().put("cancelled",true);
-            try(InputStream in=new FileInputStream(source);OutputStream out=activity.getContentResolver().openOutputStream(result.data.getData(),"w")){copyBounded(in,out,100L*1024*1024);}
+            try(InputStream in=new FileInputStream(source);OutputStream out=activity.getContentResolver().openOutputStream(result.data.getData(),"w")){copyBounded(in,out,source.length());}
             return new JSONObject().put("cancelled",false).put("filename",p.optString("filename",source.getName())).put("bytes",source.length());}
     }
     private static JSONObject share(JSONObject p)throws Exception {
         // Native storage grant: first create a document, then share that user-owned URI.
         synchronized(pickerLock){File source=privateFile(p.getString("source"));Intent create=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(p.optString("mime","application/octet-stream")).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,p.optString("filename",source.getName()));Pending result=launch(create);
             if(result.result!=Activity.RESULT_OK||result.data==null||result.data.getData()==null)return new JSONObject().put("cancelled",true);Uri uri=result.data.getData();
-            try(InputStream in=new FileInputStream(source);OutputStream out=activity.getContentResolver().openOutputStream(uri,"w")){copyBounded(in,out,100L*1024*1024);}
+            try(InputStream in=new FileInputStream(source);OutputStream out=activity.getContentResolver().openOutputStream(uri,"w")){copyBounded(in,out,source.length());}
             Intent send=new Intent(Intent.ACTION_SEND).setType(p.optString("mime","application/octet-stream")).putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);activity.runOnUiThread(()->activity.startActivity(Intent.createChooser(send,"Share document")));
             return new JSONObject().put("cancelled",false).put("shared",true);}
+    }
+    static Uri pickVoicePack() throws Exception {
+        synchronized(pickerLock){
+            Pending result=launch(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE));
+            return result.result==Activity.RESULT_OK && result.data!=null ? result.data.getData() : null;
+        }
     }
     private static Pending launch(Intent intent)throws Exception {Pending result=new Pending();final int id; synchronized(pending){id=++requestCounter;pending.put(id,result);}activity.runOnUiThread(()->{try{activity.startActivityForResult(intent,id);}catch(Exception e){result.result=Activity.RESULT_CANCELED;result.latch.countDown();}});if(!result.latch.await(5,TimeUnit.MINUTES)){pending.remove(id);throw new IOException("Document picker timed out");}pending.remove(id);return result;}
     public static void activityResult(int id,int result,Intent data){Pending waiting=pending.get(id);if(waiting!=null){waiting.result=result;waiting.data=data;waiting.latch.countDown();}}
     private static void copyBounded(InputStream in,OutputStream out,long maximum)throws IOException {if(in==null||out==null)throw new IOException("Storage unavailable");byte[] buffer=new byte[262144];long total=0;int count;while((count=in.read(buffer))!=-1){total+=count;if(total>maximum)throw new IOException("File exceeds supported import/export bound");out.write(buffer,0,count);}}
     private static File privateFile(String value)throws IOException{File f=new File(value).getCanonicalFile();if(!f.getPath().startsWith(activity.getFilesDir().getCanonicalPath()+File.separator))throw new SecurityException("Only application-private files may be exported");if(!f.isFile())throw new FileNotFoundException(f.toString());return f;}
     private static JSONObject voiceSettings()throws Exception {activity.runOnUiThread(()->{try{activity.startActivity(new Intent("com.android.settings.TTS_SETTINGS"));}catch(Exception e){activity.startActivity(new Intent(Settings.ACTION_SETTINGS));}});return new JSONObject().put("status","OPENED");}
-    private static Object neural()throws Exception {if(!BuildConfig.PRODUCT_VARIANT.equals("ultimate"))return null;if(neural==null)neural=Class.forName("com.freebiblereader.speech.SpeechBridge").getConstructor(android.content.Context.class).newInstance(activity);return neural;}
+    private static synchronized Object neural()throws Exception {
+        if(BuildConfig.PRODUCT_VARIANT.equals("standard") || BuildConfig.PRODUCT_VARIANT.equals("complete")){
+            if(neural==null)neural=Class.forName("com.freebiblereader.android.ReaderSpeech").getConstructor(MainActivity.class).newInstance(activity);
+            return neural;
+        }
+        if(!BuildConfig.PRODUCT_VARIANT.equals("ultimate"))return null;if(neural==null)neural=Class.forName("com.freebiblereader.speech.SpeechBridge").getConstructor(android.content.Context.class).newInstance(activity);return neural;}
     private static JSONObject catalog(JSONObject request)throws Exception {
         JSONObject result;JSONArray diagnostics=new JSONArray();
         try{result=AndroidSpeechEngines.catalog(request.optBoolean("refresh",false));}

@@ -55,6 +55,15 @@ export function scriptureLibrary(c,reader,library,translator){
         action('read',async()=>{await choose(e.id);shelf.close();}));
       grid.append(card);
     }
+    if(['standard','complete'].includes(globalThis.FBRPlatform?.variant)){
+      const listed=new Set(editions.map(e=>e.id));
+      for(const pack of await request('reader/packs')){
+        if(listed.has(pack.id))continue;
+        const card=node('article',null,'edition-card');
+        const install=button('audio.install',async()=>{install.disabled=true;try{await c.waitJob(await request('reader/pack',{edition:pack.id}));await reader.refresh();await openShelf();}finally{install.disabled=false;}});
+        card.append(node('h3',pack.name),node('p',(pack.bytes/1048576).toFixed(1)+' MiB'),install);grid.append(card);
+      }
+    }
     const docs=await request('library/pdfs');
     if(docs.length){shelf.body.append(title('h3','pdfShelf'));for(const doc of docs){
       const link=node('a',doc.name);link.href='/api/studio/library/pdf?id='+doc.id;link.target='_blank';link.rel='noopener';shelf.body.append(link);
@@ -64,7 +73,7 @@ export function scriptureLibrary(c,reader,library,translator){
     for(const name of ['Dumitru Cornilescu 1921','Dumitru Cornilescu 1931','Biblia Ortodoxă','Biblia de la București 1688','Biblia Bartolomeu Anania']){
       const b=node('button',name);b.type='button';b.onclick=()=>{shelf.close();library.openImport({selectedEdition:{name,language:'ro'}});};local.append(b);
     }
-    shelf.body.append(local);shelf.open();
+    shelf.body.append(local);if(!shelf.element.open)shelf.open();
   }
 
   function openBooks(){

@@ -1,3 +1,4 @@
+import {addAudiobooks} from './audiobooks.js';
 import {scriptureLibrary} from './scripture-library.js';
 import {createCommon,node} from './common.js';
 import {captureSelection,selectedOrCurrent,verseBlock} from './selection.js';
@@ -34,6 +35,7 @@ export async function createStudio({reader,core,translator,layout,research}){
   const library=createLibrary(common,{reader,onImport:async()=>{held=null;await reader.refresh();renderLanguage();}});
   scriptureLibrary(common,reader,library,translator);
   audio=await createAudioStudio(common,{reader,getSelection:currentSelection});
+  if(platform.platform==='android' && ['standard','complete'].includes(platform.variant))addAudiobooks(common,reader,currentSelection,audio);
   const settings=()=>document.getElementById('settings-open').click();
   const guide=common.dialog('action.guide',{id:'studio-guide-dialog'});
   function showGuide(kind='guide'){guide.body.replaceChildren(common.text('p','core.'+kind),common.text('p','core.privacy'),common.text('p','core.roCoverage'));guide.open();}

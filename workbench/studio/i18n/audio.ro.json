@@ -110,5 +110,20 @@
   "audio.error.AUDIO_PLAYBACK_TIMEOUT": "Redarea Android nu s-a încheiat. Oprește redarea și încearcă din nou.",
   "audio.error.SPEECH_LANGUAGE_REQUIRED": "Alege limba textului și o voce corespunzătoare înainte de lectură.",
   "audio.error.ENGINE_NOT_INSTALLED": "Motorul vocal Android ales nu este instalat. Actualizează lista sau deschide setările de voce Android.",
-  "audio.error.ENGINE_INITIALIZATION_FAILED": "Motorul vocal Android ales nu a pornit. Încearcă alt motor instalat."
+  "audio.error.ENGINE_INITIALIZATION_FAILED": "Motorul vocal Android ales nu a pornit. Încearcă alt motor instalat.",
+  "audio.audiobooks": "Cărți audio",
+  "audio.collection": "Colecție de cărți",
+  "audio.generateBook": "Generează cartea audio",
+  "audio.segments": "segmente WAV",
+  "audio.exportWAV": "Exportă WAV",
+  "audio.exportZIP": "Exportă ZIP",
+  "audio.installFirst": "Instalează o voce Piper pentru a genera cartea audio.",
+  "audio.importPack": "Importă vocea din ZIP",
+  "audio.job.running": "Se generează",
+  "audio.job.paused": "În pauză",
+  "audio.job.failed": "Eroare",
+  "audio.job.complete": "Finalizat",
+  "audio.job.cancelled": "Anulat",
+  "audio.resume": "Reia",
+  "audio.scope.continuous": "Lectură continuă din acest capitol"
 }

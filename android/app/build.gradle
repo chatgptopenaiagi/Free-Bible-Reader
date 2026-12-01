@@ -13,14 +13,20 @@ android {
     }
     flavorDimensions += 'edition'
     productFlavors {
-        standard { dimension 'edition'; applicationId 'com.freebiblereader.standard'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 400; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Standard'; buildConfigField 'String','PRODUCT_VARIANT','"standard"' }
-        complete { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 400; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Complete'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
+        standard { dimension 'edition'; applicationId 'com.freebiblereader.standard'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 402; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Standard'; buildConfigField 'String','PRODUCT_VARIANT','"standard"' }
+        complete { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 402; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Complete'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
+        completeAudio { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 402; versionName '0.4.0'; resValue 'string','app_name','Free Bible Reader Complete Audio'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
         lite { dimension 'edition'; applicationId 'com.freebiblereader.lite'; resValue 'string','app_name','Free Bible Reader Lite'; buildConfigField 'String','PRODUCT_VARIANT','"lite"' }
         ultimate { dimension 'edition'; applicationId 'com.freebiblereader.ultimate'; versionCode 301; versionName '0.3.1-beta.1'; resValue 'string','app_name','Free Bible Reader Ultimate'; buildConfigField 'String','PRODUCT_VARIANT','"ultimate"' }
     }
     sourceSets {
-        standard.res.srcDir 'src/library/res'
-        complete.res.srcDir 'src/library/res'
+        [standard, complete, completeAudio].each { flavor ->
+            flavor.res.srcDir 'src/library/res'
+            flavor.java.srcDir 'src/library/java'
+            flavor.jniLibs.srcDir 'build/piperInputs/jniLibs'
+            flavor.assets.srcDirs += ['build/piperInputs/assets','src/library/assets']
+        }
+        completeAudio.assets.srcDirs += ['src/complete/assets', 'build/piperInputs/bundled']
     }
     buildFeatures { buildConfig true; resValues true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }

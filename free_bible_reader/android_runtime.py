@@ -172,6 +172,24 @@ def _synthesize(payload,cancellation,progress,narration=False):
 def _platform(method, path, payload):
     from studio import api, jobs
     from studio.paths import data_root
+    if _server.product_variant in ('complete','standard'):
+        from . import android_books
+        if method=='GET' and path=='/api/studio/reader/packs':
+            return android_books.packs()
+        if method=='POST' and path=='/api/studio/reader/pack':
+            return jobs.submit('edition-install',lambda event,progress:android_books.install_pack(payload['edition'],event,progress))
+        if method=='GET' and path=='/api/studio/audiobooks':
+            return _invoke('reader.audio',{'action':'jobs'})
+        if method=='POST' and path=='/api/studio/audiobooks/create':
+            return android_books.create(payload,_invoke)
+        if method=='POST' and path=='/api/studio/audiobooks/export':
+            return android_books.export(payload,_invoke)
+        if method=='POST' and path in ('/api/studio/audiobooks/pause','/api/studio/audiobooks/resume'):
+            return _invoke('reader.audio',{'action':path.rsplit('/',1)[1],'id':int(payload['id'])})
+        if method=='POST' and path=='/api/studio/voice/install':
+            return jobs.submit('voice-install',lambda event,progress:_invoke('reader.audio',{'action':'install','voice':payload['voice']}))
+        if method=='POST' and path in ('/api/studio/voice/remove','/api/studio/voice/import'):
+            return _invoke('reader.audio',{'action':path.rsplit('/',1)[1],'voice':payload['voice']})
     if method == 'GET' and path == '/api/studio/capabilities':
         return {'native_dialogs':True,'native_share':True,'platform':'android','variant':_server.product_variant,
                 'sql_server':False,'personal_data_separate':True,'version':getattr(_server,'product_version','0.3.1-beta.1'),'upload_limit_bytes':256*1024*1024}

@@ -61,15 +61,15 @@ public class MainActivity extends Activity {
             JSONObject record=files.getJSONObject(i);String relative=record.getString("path");
             File dest=new File(root,relative);if(!dest.getCanonicalPath().startsWith(root.getCanonicalPath()+File.separator))throw new SecurityException("Unsafe bundle path");
             long size=record.getLong("size");String hash=record.getString("sha256");
-            File receipt=new File(root,".verified/"+hash);
-            if(dest.isFile()&&dest.length()==size&&receipt.exists())continue;
+            File receipt=new File(root,".installed/"+relative+".sha256");
+            if(dest.isFile()&&dest.length()==size&&receipt.isFile()&&hash.equals(new String(java.nio.file.Files.readAllBytes(receipt.toPath()),java.nio.charset.StandardCharsets.US_ASCII)))continue;
             dest.getParentFile().mkdirs();File partial=new File(dest+".part");MessageDigest digest=MessageDigest.getInstance("SHA-256");
             try(InputStream in=getAssets().open("fbr/"+relative);OutputStream out=new FileOutputStream(partial)){
                 byte[] buffer=new byte[262144];int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);digest.update(buffer,0,n);}
             }
             if(partial.length()!=size||!hex(digest.digest()).equalsIgnoreCase(hash)){partial.delete();throw new IOException("Resource integrity mismatch: "+relative);}
             if(!partial.renameTo(dest))throw new IOException("Cannot install bundled resource: "+relative);
-            receipt.getParentFile().mkdirs();try(OutputStream out=new FileOutputStream(receipt)){out.write(1);}
+            receipt.getParentFile().mkdirs();try(OutputStream out=new FileOutputStream(receipt)){out.write(hash.getBytes(java.nio.charset.StandardCharsets.US_ASCII));}
         }
     }
     private void openReader() {

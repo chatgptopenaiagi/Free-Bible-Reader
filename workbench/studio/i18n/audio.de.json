@@ -110,5 +110,20 @@
   "audio.error.AUDIO_PLAYBACK_TIMEOUT": "Die Android-Wiedergabe wurde nicht beendet. Stoppen Sie die Wiedergabe und versuchen Sie es erneut.",
   "audio.error.SPEECH_LANGUAGE_REQUIRED": "Wählen Sie vor dem Vorlesen die Textsprache und eine passende Stimme.",
   "audio.error.ENGINE_NOT_INSTALLED": "Diese Android-TTS-Engine ist nicht installiert. Aktualisieren Sie die Liste oder öffnen Sie die Android-Spracheinstellungen.",
-  "audio.error.ENGINE_INITIALIZATION_FAILED": "Die ausgewählte Android-Sprach-Engine konnte nicht starten. Versuchen Sie eine andere installierte Engine."
+  "audio.error.ENGINE_INITIALIZATION_FAILED": "Die ausgewählte Android-Sprach-Engine konnte nicht starten. Versuchen Sie eine andere installierte Engine.",
+  "audio.audiobooks": "Hörbücher",
+  "audio.collection": "Buchauswahl",
+  "audio.generateBook": "Hörbuch erstellen",
+  "audio.segments": "WAV-Abschnitte",
+  "audio.exportWAV": "WAV exportieren",
+  "audio.exportZIP": "ZIP exportieren",
+  "audio.installFirst": "Installieren Sie eine Piper-Stimme für das Hörbuch.",
+  "audio.importPack": "Stimmen-ZIP importieren",
+  "audio.job.running": "Wird erstellt",
+  "audio.job.paused": "Pausiert",
+  "audio.job.failed": "Fehlgeschlagen",
+  "audio.job.complete": "Fertig",
+  "audio.job.cancelled": "Abgebrochen",
+  "audio.resume": "Fortsetzen",
+  "audio.scope.continuous": "Ab diesem Kapitel weiterlesen"
 }

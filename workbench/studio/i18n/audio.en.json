@@ -110,5 +110,20 @@
   "audio.error.AUDIO_PLAYBACK_TIMEOUT": "Android playback did not finish. Stop playback and try again.",
   "audio.error.SPEECH_LANGUAGE_REQUIRED": "Choose the language and a matching voice before narration.",
   "audio.error.ENGINE_NOT_INSTALLED": "That Android TTS engine is not installed. Refresh the engine list or open Android voice settings.",
-  "audio.error.ENGINE_INITIALIZATION_FAILED": "The selected Android voice engine could not start. Try another installed engine."
+  "audio.error.ENGINE_INITIALIZATION_FAILED": "The selected Android voice engine could not start. Try another installed engine.",
+  "audio.audiobooks": "Audiobooks",
+  "audio.collection": "Book collection",
+  "audio.generateBook": "Generate audiobook",
+  "audio.segments": "WAV segments",
+  "audio.exportWAV": "Export WAV",
+  "audio.exportZIP": "Export ZIP",
+  "audio.installFirst": "Install a Piper voice to generate an audiobook.",
+  "audio.importPack": "Import voice ZIP",
+  "audio.job.running": "Generating",
+  "audio.job.paused": "Paused",
+  "audio.job.failed": "Failed",
+  "audio.job.complete": "Finished",
+  "audio.job.cancelled": "Cancelled",
+  "audio.resume": "Resume",
+  "audio.scope.continuous": "Continuous from this chapter"
 }

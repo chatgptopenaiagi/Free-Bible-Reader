@@ -50,8 +50,8 @@ def sources(include_private=True):
     for p in (ROOT/'data/reader.sqlite',ROOT/'data/romanian.sqlite'):
         if p.exists():out.append((p,'bundled'))
     out.extend((p,'bundled') for p in sorted((ROOT/'data/packs').glob('*/*.sqlite')))
-    module=data_root()/'modules/romcor.sqlite'
-    if include_private and module.is_file():out.append((module,'publisher'))
+    if include_private:
+        out.extend((p,'publisher' if p.stem=='romcor' else 'downloaded') for p in sorted((data_root()/'modules').glob('*.sqlite')))
     p=library_path()
     if include_private and p.exists():out.append((p,'personal'))
     return out

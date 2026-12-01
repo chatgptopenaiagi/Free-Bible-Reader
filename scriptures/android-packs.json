@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ces1613",
+    "name": "Bible Kralická 1613",
+    "file": "bible-ces1613.sqlite",
+    "bytes": 12128256,
+    "sha256": "6c915dc1657617d0cd1752ca799767ebc68be58d180c95a8950ea3b3d83d1a1e"
+  },
+  {
+    "id": "deuelo",
+    "name": "Darby Unrevidierte Elberfelder",
+    "file": "bible-deuelo.sqlite",
+    "bytes": 12689408,
+    "sha256": "69845eb51e62f8afb15278627455f288865411630ac3f319cfa340906193d847"
+  },
+  {
+    "id": "deutkw",
+    "name": "Textbibel von Kautzsch und Weizsäcker",
+    "file": "bible-deutkw.sqlite",
+    "bytes": 13242368,
+    "sha256": "98062b21e0909f40e92cdd2b843c8e78001739f99815414c3d9f4344f6e42cde"
+  },
+  {
+    "id": "eng-asv",
+    "name": "American Standard Version (1901)",
+    "file": "bible-eng-asv.sqlite",
+    "bytes": 12029952,
+    "sha256": "d91e437ed141ef7f12bd5308d5df2ab06a703751ccdcb33f41fd430daead7256"
+  },
+  {
+    "id": "frajnd",
+    "name": "Bible J.N. Darby",
+    "file": "bible-frajnd.sqlite",
+    "bytes": 13193216,
+    "sha256": "33b2433c5e764379be10c86ad7af4592fa8d4b8a1cf117d200340023e3cc2f0e"
+  },
+  {
+    "id": "fraLSG",
+    "name": "Louis Segond 1910",
+    "file": "bible-fraLSG.sqlite",
+    "bytes": 12779520,
+    "sha256": "99d15c5091ebc788106965c1fafbf1714aec05e6a6a01f9f048e243e578ae92a"
+  },
+  {
+    "id": "grc-tisch",
+    "name": "Η Καινή Διαθήκη · Tischendorf",
+    "file": "bible-grc-tisch.sqlite",
+    "bytes": 3923968,
+    "sha256": "0083a25af8a51dd357ea6551b9e0a170a380497f6c20c1a8a83d90a1abfbb593"
+  },
+  {
+    "id": "grcbrent",
+    "name": "μετάφραση των εβδομήκοντα",
+    "file": "bible-grcbrent.sqlite",
+    "bytes": 15482880,
+    "sha256": "015d063165f39eec7ef2984165d857d710696052105f2d78002ee51984057bd9"
+  },
+  {
+    "id": "grctr",
+    "name": "Η Καινή Διαθήκη · Textus Receptus",
+    "file": "bible-grctr.sqlite",
+    "bytes": 3862528,
+    "sha256": "83bf1afee1359b4e99d3aa52bda3ac33efffda695171eb509d2348eb36ed8b8e"
+  },
+  {
+    "id": "hbo",
+    "name": "כתבי הקודש",
+    "file": "bible-hbo.sqlite",
+    "bytes": 11522048,
+    "sha256": "f81debe15d0a0cabea47712993c2ee2c90648981dbd93790561052d32b754077"
+  },
+  {
+    "id": "ita1885",
+    "name": "Diodati Bibbia 1885",
+    "file": "bible-ita1885.sqlite",
+    "bytes": 12922880,
+    "sha256": "2bb8e205a8613f638331dd19bb2aae2516cdd8c8af957f72b4bed78a26dea6eb"
+  },
+  {
+    "id": "ita1927",
+    "name": "Riveduta Bibbia 1927",
+    "file": "bible-ita1927.sqlite",
+    "bytes": 13271040,
+    "sha256": "21118f927c35732edea8718c2fc0e7612e7d60e13bc25fe682e7544aa1e4434a"
+  },
+  {
+    "id": "latVUC",
+    "name": "Bibbia Vulgata Clementina na 1598",
+    "file": "bible-latVUC.sqlite",
+    "bytes": 12816384,
+    "sha256": "23030243d04fe2f2e9cea2108ddae2d02d6d3c5a62abd87369c374e8420d165a"
+  },
+  {
+    "id": "russyn",
+    "name": "Синодальный перевод",
+    "file": "bible-russyn.sqlite",
+    "bytes": 14290944,
+    "sha256": "8ab99021838ec5fb7ad5e71f64ac93e72c4f0eb8729b59e3c5ab9fe7eed16bec"
+  },
+  {
+    "id": "spaRV1909",
+    "name": "Santa Biblia — Reina Valera 1909",
+    "file": "bible-spaRV1909.sqlite",
+    "bytes": 12521472,
+    "sha256": "c764aeae311906e200f0c0628a58332b1f9a653e6c759256be3a13cb078fae22"
+  },
+  {
+    "id": "ukr1871",
+    "name": "Біблія в пер. П.Куліша та І.Пулюя, 1905",
+    "file": "bible-ukr1871.sqlite",
+    "bytes": 14843904,
+    "sha256": "929629c5e6da1296efad3bc90308646d8b69b81d6d5557ce3c4273e73c93bb46"
+  }
+]
