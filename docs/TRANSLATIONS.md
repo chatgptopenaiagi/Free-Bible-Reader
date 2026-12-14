@@ -11,6 +11,16 @@ Complete packages include 21 editions in 12 languages. Standard packages contain
 | Biblia Liberă | eBible.org identifies the Romanian draft New Testament as public domain. [Publisher terms](https://ebible.org/ronbl/copyright.htm) |
 | All 18 other editions listed below | Each pinned eBible archive declares its own text public domain. The original archive notices and source fingerprints are included in the repository. [Edition-by-edition source register](../scriptures/sources.json) · [Archived publisher notices](../scriptures/sources/) |
 
+### CrossWire module provenance
+
+None of the 21 bundled editions has a documented CrossWire SWORD module as its source. The build uses eBible verse-per-line files for WEB, Biblia Liberă and the 18 editions in the source register. Its BSB text comes from the pinned CrossReferences.org dataset. Some publisher records leave earlier transcription history unspecified. [Bundled source notices](../THIRD-PARTY-NOTICES.md) · [Source register](../scriptures/sources.json)
+
+For example, the bundled French Darby text and CrossWire’s `FreJND` both credit revision 2.0 from Bibles et Publications Chrétiennes. The reader uses eBible’s public-domain text. CrossWire supplies its own module with Strong’s numbers. [eBible edition and rights](https://ebible.org/frajnd/copyright.htm) · [CrossWire module record](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=FreJND)
+
+| SWORD module | CrossWire distribution license | Copyright holders | Availability in Free Bible Reader |
+| --- | --- | --- | --- |
+| `RomCor` 2.1, Dumitru Cornilescu, SBIR 2014 revision | Copyrighted. Distribution permitted to CrossWire Bible Society | British and Foreign Bible Society (1924 text). Interconfessional Bible Society of Romania (2010 and 2014 revision), with BFBS approval. | Personal download directly from CrossWire. The packages exclude the full text. [Module record and terms](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=RomCor) · [Installation instructions](../README.md#install-additional-modules-from-crosswire) |
+
 ## Installed translations
 
 Complete describes source coverage at the checked book, chapter and locator level. Partial includes limited collections, empty source positions and numbering gaps. Some gaps reflect editorial versification.
@@ -45,7 +55,7 @@ The predecessor included the complete King James Version in its reader, sources 
 
 The Afrikaans Ou Vertaling was present in the predecessor’s Windows research database. The Bible Society of South Africa requires permission to publish a complete digital edition. Its text, fragments and phrase anchors are excluded. [Publisher policy](https://biblesociety.co.za/wp-content/uploads/2024/06/2022_Copyright_Policy.pdf)
 
-The Cornilescu SBIR 2014 revision is available for personal installation directly from CrossWire. CrossWire holds the stated distribution permission. The app excludes the module from its packages and disables passage export for this edition after installation. The original Latin-script Cornilescu 1924 edition also remains unbundled. [RomCor distribution terms](https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=RomCor)
+The personal RomCor installation disables passage export and reusable audiobook creation. The original Latin-script Cornilescu 1924 edition also remains unbundled. [RomCor distribution terms](https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=RomCor)
 
 ## Source selection and reproduction
 
