@@ -1,0 +1,12 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.PREFER_PROJECT); repositories { google(); mavenCentral() } }
+rootProject.name = 'FreeBibleReaderAndroid'
+include ':app'
+// Standard/Complete use staged JNI libraries. Their build does not require the
+// legacy Ultimate/add-on NDK toolchain or the separate Capacitor prototype.
+if (!providers.gradleProperty('regenesisCandidate').isPresent()) {
+    include ':native-poc', ':capacitor'
+    project(':capacitor').projectDir = new File('node_modules/@capacitor/android/capacitor')
+    if (file('speech/build.gradle').exists()) { include ':speech' }
+    if (file('voice-addon/build.gradle').exists()) { include ':voice-addon' }
+}

@@ -1,0 +1,13 @@
+{
+  "Chaquopy-MIT.txt": "https://raw.githubusercontent.com/chaquo/chaquopy/17.2.0/LICENSE.txt",
+  "CPython-3.14.8.txt": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Doc/license.rst",
+  "CPython-3.14.8-LICENSE.txt": "https://raw.githubusercontent.com/python/cpython/v3.14.8/LICENSE",
+  "OpenSSL-3.5.9.txt": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.9/LICENSE.txt",
+  "libffi-3.4.4.txt": "https://raw.githubusercontent.com/libffi/libffi/v3.4.4/LICENSE",
+  "zstd-1.5.7.txt": "https://raw.githubusercontent.com/facebook/zstd/v1.5.7/LICENSE",
+  "xz-5.4.6.txt": "https://raw.githubusercontent.com/tukaani-project/xz/v5.4.6/COPYING",
+  "bzip2-1.0.8.txt": "https://sourceware.org/git/?p=bzip2.git;a=blob_plain;f=LICENSE;hb=bzip2-1.0.8",
+  "json-3.11.2-MIT.txt": "https://raw.githubusercontent.com/nlohmann/json/v3.11.2/LICENSE.MIT",
+  "SQLite.txt": "https://raw.githubusercontent.com/sqlite/sqlite/version-3.53.4/LICENSE.md",
+  "pyelftools-construct.txt": "https://raw.githubusercontent.com/eliben/pyelftools/v0.26/elftools/construct/LICENSE"
+}

@@ -1,0 +1,54 @@
+plugins { id 'com.android.application'; id 'com.chaquo.python' }
+android {
+    namespace 'com.freebiblereader.android'
+    compileSdk 36
+    ndkVersion '30.0.16248370'
+    defaultConfig {
+        manifestPlaceholders = [launcherIcon: '@drawable/app_icon', launcherTheme: '@android:style/Theme.Material.Light.NoActionBar']
+        minSdk 26
+        targetSdk 36
+        testInstrumentationRunner 'com.freebiblereader.tests.ReaderAcceptance'
+        versionCode 300
+        versionName '0.3.0'
+        ndk { abiFilters(*(project.findProperty('targetAbi') ?: 'arm64-v8a,x86_64').split(',')) }
+        buildConfigField 'String', 'PRODUCT_VARIANT', '"lite"'
+    }
+    flavorDimensions += 'edition'
+    productFlavors {
+        standard { dimension 'edition'; applicationId 'com.freebiblereader.standard'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 404; versionName '0.4.2-rc.1'; resValue 'string','app_name','Free Bible Reader Standard'; buildConfigField 'String','PRODUCT_VARIANT','"standard"' }
+        complete { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 404; versionName '0.4.2-rc.1'; resValue 'string','app_name','Free Bible Reader Complete'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
+        completeAudio { dimension 'edition'; applicationId 'com.freebiblereader.complete'; manifestPlaceholders = [launcherIcon: '@mipmap/ic_launcher', launcherTheme: '@style/AtlasTheme']; versionCode 404; versionName '0.4.2-rc.1'; resValue 'string','app_name','Free Bible Reader Complete Audio'; buildConfigField 'String','PRODUCT_VARIANT','"complete"' }
+        lite { dimension 'edition'; applicationId 'com.freebiblereader.lite'; resValue 'string','app_name','Free Bible Reader Lite'; buildConfigField 'String','PRODUCT_VARIANT','"lite"' }
+        ultimate { dimension 'edition'; applicationId 'com.freebiblereader.ultimate'; versionCode 301; versionName '0.3.1-beta.1'; resValue 'string','app_name','Free Bible Reader Ultimate'; buildConfigField 'String','PRODUCT_VARIANT','"ultimate"' }
+    }
+    sourceSets {
+        androidTest.java.srcDir '../tests/release'
+        [standard, complete, completeAudio].each { flavor ->
+            flavor.res.srcDir 'src/library/res'
+            flavor.java.srcDir 'src/library/java'
+            flavor.jniLibs.srcDir 'build/piperInputs/jniLibs'
+            flavor.assets.srcDirs += ['build/piperInputs/assets','src/library/assets']
+        }
+        completeAudio.assets.srcDirs += ['src/complete/assets']
+    }
+    if (project.hasProperty('regenesisCandidate')) {
+        productFlavors.complete.applicationIdSuffix = '.regenesis'
+        productFlavors.complete.resValue 'string', 'app_name', 'Free Bible Reader Regenesis'
+    }
+    buildFeatures { buildConfig true; resValues true }
+    testBuildType 'release'
+    compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    sourceSets { main { python.srcDirs = ['src/main/python'] } }
+    packaging { jniLibs { useLegacyPackaging false } }
+}
+chaquopy {
+    defaultConfig {
+        version '3.14'
+        buildPython(project.findProperty('buildPython') ?: System.getenv('FBR_BUILD_PYTHON') ?: 'python3.14')
+        pyc { src = false }
+    }
+}
+dependencies {
+    if (findProject(':speech') != null) { ultimateImplementation project(':speech') }
+}

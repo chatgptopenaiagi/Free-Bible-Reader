@@ -1,0 +1,58 @@
+{
+  "kind": "free-bible-reader-build-inputs",
+  "schema_version": 1,
+  "application_version": "0.3.5",
+  "research_data_version": "0.4.2-rc.1",
+  "description": "Portable pinned public data/runtime inputs. Paths are relative to the repository root; no host evidence directory is required.",
+  "inputs": [
+    {
+      "path": "data/reader.sqlite",
+      "version": "0.4.2-rc.1",
+      "role": "public-reader-snapshot",
+      "bytes": 22441984,
+      "sha256": "63050b4554e74e1472a886ede398b2bf3fb34d893f272442b9c9e49926ff3b06"
+    },
+    {
+      "path": "data/xref_visual.sqlite",
+      "version": "0.4.2-rc.1",
+      "role": "public-research-snapshot",
+      "bytes": 92868608,
+      "sha256": "b416aa9b5c1093517394290aa802d8f17c9738f1af80eedc984e07717b64709c"
+    },
+    {
+      "path": "data/xref_aggregate.sqlite",
+      "version": "0.4.2-rc.1",
+      "role": "public-research-snapshot",
+      "bytes": 319787008,
+      "sha256": "01c4739c603c85d0cefa3c429c3fa383ea71d9099683462317ddf3770da3cff1"
+    },
+    {
+      "path": "data/xref_phrase.sqlite",
+      "version": "0.4.2-rc.1",
+      "role": "public-research-snapshot",
+      "bytes": 140541952,
+      "sha256": "e567f59e1969e9d0a722d92dd8024bf3a4425d82cbd78f0322a3930866213217"
+    },
+    {
+      "path": "data/xref_reference.sqlite",
+      "version": "0.4.2-rc.1",
+      "role": "public-research-snapshot",
+      "bytes": 5570560,
+      "sha256": "dc032cc78c3ed47e87e439d135f121b8160f70a65be9a64b2fcda60b25476e31"
+    },
+    {
+      "path": "runtime/node.exe",
+      "version": "26.12.1",
+      "role": "bundled-parser-runtime",
+      "bytes": 105319752,
+      "sha256": "1c63f1417e2e26d83ca9a9ec1d548524ab1305bc7209d90ebca56257ff0d84ed"
+    },
+    {
+      "path": "data/romanian.sqlite",
+      "version": "0.2.0",
+      "role": "public-romanian-nt-snapshot",
+      "bytes": 3067904,
+      "sha256": "34099b93da9df64c292bebed1e1cfedc640e50cd07e0e97c2a48ce53fb6be8b6"
+    }
+  ]
+}

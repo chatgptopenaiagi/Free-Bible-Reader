@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {chromium} from 'playwright-core';
+
+const url=new URL(process.env.READER_URL);
+assert.equal(url.hostname,'127.0.0.1');
+const output=process.env.READER_SCREENSHOTS||'build/scripture-screens';
+await fs.mkdir(output,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
+const context=await browser.newContext({viewport:{width:1480,height:980}});
+const page=await context.newPage();
+page.setDefaultTimeout(25000);
+const errors=[],external=[];
+page.on('pageerror',error=>errors.push(error.message));
+await context.route('**/*',route=>{
+  const target=new URL(route.request().url());
+  if(target.origin===url.origin||['data:','blob:'].includes(target.protocol))return route.continue();
+  external.push(target.origin);return route.abort();
+});
+const screenshot=name=>page.screenshot({path:path.join(output,name+'.png')});
+const selected=async(id,book,chapter)=>page.waitForFunction(([id,book,ch])=>{
+  const p=JSON.parse(localStorage.getItem('free-bible-reader.position.v1'));
+  return p?.edition===id&&p?.book===book&&String(p.chapter)===String(ch);
+},[id,book,chapter]);
+try{
+  await page.goto(new URL('?lang=ro',url).href);
+  await page.locator('#open-scripture-shelf').waitFor();
+  const count=await page.locator('#reader-edition option').count();
+  assert.ok(count>=21);
+  assert.equal(await page.locator('#reader-edition option[value=kjv]').count(),0);
+  await page.locator('#open-scripture-shelf').click();
+  await page.locator('#scripture-shelf[open]').waitFor();
+  assert.ok(await page.locator('#scripture-shelf [data-edition="engDRA"]').count());
+  await screenshot('library');
+  await page.locator('#scripture-shelf > header button').click();
+  await page.locator('#reader-edition').selectOption('deu1912');
+  await selected('deu1912','John',1);
+  const folded=async query=>page.evaluate(async query=>{
+    const response=await fetch('/api/reader/search',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query,edition:'deu1912',book:'Gen',limit:5,offset:0})});
+    if(!response.ok)throw Error(await response.text());
+    return (await response.json()).total;
+  },query);
+  const plainHits=await folded('Konig');
+  assert.ok(plainHits>0);assert.equal(plainHits,await folded('König'));
+  // Record edition identity, book selector and Latin-script source without exporting a chapter.
+  await page.locator('#open-scripture-books').click();
+  const popup=page.locator('#scripture-books[open]');
+  await popup.waitFor();
+  assert.equal(await popup.locator('[data-book]').count(),66);
+  await screenshot('luther-books');
+  await popup.locator('[data-group="NT"]').click();
+  assert.equal(await popup.locator('[data-book]').count(),27);
+  await popup.locator('[data-book="Rev"]').click();
+  await selected('deu1912','Rev',1);
+  await page.locator('#reader-chapter').selectOption('22');
+  await selected('deu1912','Rev',22);
+  await page.locator('#reader-edition').selectOption('engDRA');
+  await selected('engDRA','Rev',22);
+  await page.locator('#open-scripture-books').click();
+  assert.equal(await popup.locator('[data-book]').count(),73);
+  await popup.locator('[data-group="DC"]').click();
+  assert.equal(await popup.locator('[data-book]').count(),7);
+  await screenshot('testaments');
+  await popup.locator('[data-book="Tob"]').click();
+  await selected('engDRA','Tob',1);
+  await page.locator('#reader-edition').selectOption('ronbl');
+  await selected('ronbl','John',1);
+  await page.locator('.passage-jump input').fill('Ioan 3:16');
+  await page.locator('.passage-jump button').click();
+  await selected('ronbl','John',3);
+  await page.reload();
+  await selected('ronbl','John',3);
+  await page.locator('#reader-heading').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#reader-edition')?.value==='ronbl');
+  await page.locator('#reader-content [data-verse="16"] .verse-number').click();
+  await screenshot('reading');
+  await page.locator('#compare-verse').click();
+  await page.locator('#reader-comparison .comparison-edition [data-source-data]').first().waitFor();
+  await page.locator('#reader-comparison-close').click();
+  await page.locator('#scripture-navigation').getByRole('button',{name:'Compară capitolul'}).click();
+  const dialog=page.locator('#reader-comparison[open]');
+  await dialog.locator('summary').click();
+  await dialog.locator('input[value="deu1912"]').check();
+  await dialog.locator('summary').click();
+  await page.waitForFunction(()=>document.querySelectorAll('#reader-comparison .comparison-edition [data-source-data]').length>=3);
+  const chapterText=await dialog.locator('.comparison-edition [data-source-data]').first().innerText();
+  assert.ok(chapterText.includes('\n\n'));assert.ok(!chapterText.includes('\\n\\n'));
+  await screenshot('parallel');
+  await page.locator('#reader-comparison-close').click();
+  await page.locator('#import-scripture').click();
+  await page.locator('#studio-import-dialog[open] input[type=file]').waitFor();
+  assert.ok((await page.locator('#studio-import-dialog input[type=file]').getAttribute('accept')).includes('.usfm'));
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  console.log(JSON.stringify({status:'PASS',initial_editions:count,checked:['library','installed Luther 1912 and folded search','66 book selector','27 NT books','73 book switch','7 DC books','passage retention','quick passage','reload','verse comparison','3 chapter columns','import center'],browser_external_requests:external,page_errors:errors}));
+} finally {await browser.close();}

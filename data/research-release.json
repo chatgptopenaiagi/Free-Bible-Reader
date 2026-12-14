@@ -1,0 +1,30 @@
+{
+  "version": "0.4.2-rc.1",
+  "url": "https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.2-rc.1/Free-Bible-Reader-0.4.2-rc.1-research-data.zip",
+  "archive": "Free-Bible-Reader-0.4.2-rc.1-research-data.zip",
+  "bytes": 138300724,
+  "sha256": "6903e605d313c00c4fed1ca81975c60a763580cca26bbe902801a52ca4bcfc0b",
+  "assets": [
+    {
+      "name": "xref_reference.sqlite",
+      "bytes": 5570560,
+      "sha256": "dc032cc78c3ed47e87e439d135f121b8160f70a65be9a64b2fcda60b25476e31"
+    },
+    {
+      "name": "xref_phrase.sqlite",
+      "bytes": 140541952,
+      "sha256": "e567f59e1969e9d0a722d92dd8024bf3a4425d82cbd78f0322a3930866213217"
+    },
+    {
+      "name": "xref_visual.sqlite",
+      "bytes": 92868608,
+      "sha256": "b416aa9b5c1093517394290aa802d8f17c9738f1af80eedc984e07717b64709c"
+    },
+    {
+      "name": "xref_aggregate.sqlite",
+      "bytes": 319787008,
+      "sha256": "01c4739c603c85d0cefa3c429c3fa383ea71d9099683462317ddf3770da3cff1"
+    }
+  ],
+  "scope": "Complete BSB native phrase corpus and attributed cross-reference groups; numerical visual, aggregate and reference graphs. No user data."
+}

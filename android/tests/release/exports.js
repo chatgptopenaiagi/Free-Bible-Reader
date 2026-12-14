@@ -1,0 +1,7 @@
+const request=async(path,data)=>{const response=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:undefined);const value=await response.json();return {code:response.status,value};};
+const submit=async(format,edition)=>{const d=await request('reader/chapter?edition='+edition+'&book=John&chapter=3');const verse=d.value.verses.find(v=>String(v.number)==='16');let task=(await request('studio/export',{format,title:'John 3.16',blocks:[{kind:'scripture',edition_id:edition,reference:verse.reference,text:verse.text}]})).value;while(['RUNNING','QUEUED'].includes(task.state)){await new Promise(r=>setTimeout(r,150));task=(await request('studio/job?id='+task.id)).value;}return task;};
+const results=[];
+for(const f of ['txt','md','pdf','docx']){let task=await submit(f,'deu1912');if(task.state!=='COMPLETE')throw Error(JSON.stringify(task));const a=task.result;results.push({f,bytes:a.bytes||a.size_bytes,verified:true});task=await submit(f,'romcor');if(task.state!=='FAILED'||task.error?.code!=='EDITION_EXPORT_RESTRICTED')throw Error(JSON.stringify(task));}
+const audiobook=await request('studio/audiobooks/create',{edition:'romcor',passages:[{book:'John',chapter:3,verses:[16]}],voice:'ro_RO-mihai-medium',speed:1});
+if(audiobook.code<400||!JSON.stringify(audiobook.value).includes('EXPORT_RESTRICTED'))throw Error(JSON.stringify(audiobook));
+return {results,policy:'romcor blocked for all four document exports and audiobook creation'};
