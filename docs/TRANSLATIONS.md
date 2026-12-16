@@ -1,6 +1,12 @@
 # Translation catalog
 
-Complete packages include 21 editions in 12 languages. Standard packages contain five. Open **Bible library** to see which editions are present on your device. The shelf can download the 16 additional SQLite packs or install the 2014 Cornilescu revision directly from CrossWire. Verse counts cover nonempty native records. A source range counts once. [Coverage and missing locators](library-manifest.json) · [Per-edition licences, sources and verification hashes](../scriptures/android-packs.json)
+The v0.4.3 packages carry the Complete library of 21 editions in 12 languages. Older Standard packages contain five. Open **Bible library** to see the editions available on your device and install the 2014 Cornilescu revision directly from CrossWire. The distributed editions contain 582,977 native records, including 27 empty text records. The table counts 582,950 nonempty records. A source range counts once. [Coverage and missing locators](library-manifest.json) · [Per-edition licences, sources and verification hashes](../scriptures/android-packs.json)
+
+## Search and listening rights
+
+The 21 distributed editions support local search and optional private indexes. Results keep the original spelling, edition, native verse labels and source attribution. Empty text records are skipped. The older URLs below identify the unchanged individual data packs used by the build. They are optional when installing v0.4.3.
+
+RomCor stays in the user's own library. The reader searches it directly, keeps playback local and blocks excerpt copying, sharing, printing, file export and permanent audiobook creation. A saved query stores search terms and filters. An annotation stays on the device. Privately imported texts retain their own export setting. Users remain responsible for rights to the material they import.
 
 ## Rights for the 21 bundled editions
 

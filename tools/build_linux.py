@@ -105,7 +105,8 @@ def build(app, out):
         raise FileExistsError('Refusing to overwrite an existing output')
     arguments = [sys.executable,'-m','PyInstaller','--noupx','--onedir','--name','FreeBibleReader',
                  '--distpath',str(out),'--workpath',str(out/'work'),'--specpath',str(out/'spec'),
-                 '--add-data',str(assets)+':.','--copy-metadata','piper-tts']
+                 '--add-data',str(assets)+':.','--copy-metadata','piper-tts',
+                 '--exclude-module','readline']
     for module in ('studio.piper_worker','engines.visual.engine','engines.visual.layout',
                    'engines.aggregate.engine','engines.phrase.engine'):
         arguments += ['--hidden-import',module]

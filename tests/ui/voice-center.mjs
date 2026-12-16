@@ -14,7 +14,7 @@ function find(query,filters={},ui='en'){
  return filterVoices(raw.map(v=>describeVoice(v,ui,prefs)),{query,...filters},ui);
 }
 test('real Mihai pin found by country, language, locale, engine, multi-part ID and partial name',()=>{
- for(const lang of ['en','de','ro'])for(const q of ['Romania','România','România','Romanian','Română','Romana','Rumänisch','Rumänien','RO','ro-RO','ro_RO','Mihai','ro ro','mih','Piper','ro_RO-mihai-medium','Romania Piper MiH'])
+ for(const lang of ['en','de','ro'])for(const q of ['Romania','România','România','Romanian','Română','Romana','Rumänisch','Rumänien','RO','ro-RO','ro_RO','Mihai','ro ro','mi','mih','mi medie','mittel Mihai','Piper','ro_RO-mihai-medium','Romania Piper MiH'])
   assert.ok(find(q,{},lang).some(v=>v.name==='Mihai'),lang+' '+q);
  assert.equal(find('Raluca')[0].name,'Raluca');
  assert.equal(foldLabel('Ş Ţ ș ț ă â î'),'s t s t a a i');
@@ -29,6 +29,13 @@ test('language and region are independent in all three display languages',()=>{
  assert.ok(!find('Romania').some(v=>v.id==='Simona'));
  assert.equal(find('Lessac')[0].provider,'android-native');
 });
+test('locale pairs require a country and an Android technical identifier stays searchable',()=>{
+ const system=describeVoice(native('ro-ro-x-vfv-local','ro-RO'));
+ assert.equal(filterVoices([system],{query:'ro-RO-x-vfv-local'}).length,1);
+ assert.ok(find('ro ro').every(v=>v.code==='ro' && v.region==='RO'));
+ assert.deepEqual(find('de at').map(v=>v.id),['Vienna Test']);
+});
+
 test('actual installation, offline, favorite, quality and gender filters intersect',()=>{
  assert.deepEqual(find('',{offline:true,installed:true,language:'ro',engine:'piper',quality:'medium',country:'RO'}).map(v=>v.name),['Mihai']);
  assert.equal(find('favorite')[0].name,'Mihai');

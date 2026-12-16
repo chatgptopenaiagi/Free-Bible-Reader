@@ -145,5 +145,6 @@
   "search.referenceHelp": "Enter a reference like John 3:16–18.",
   "search.proximityHelp": "Enter at least two words and a distance from 0 to 100.",
   "search.fuzzyHelp": "Enter a single word of 3 to 64 characters.",
-  "search.readMore": "Open the results workspace"
+  "search.readMore": "Open the results workspace",
+  "search.tryWords": "Find all words in any order"
 }

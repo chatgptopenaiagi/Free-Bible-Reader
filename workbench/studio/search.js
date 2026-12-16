@@ -9,6 +9,13 @@ const modes=['auto','words','phrase','prefix','partial','boolean','reference','p
 const ranges=['chapter_from','chapter_to','verse_from','verse_to'];
 const scopes=['entire','verse','chapter','book','books','bookmarks','highlights'];
 
+// Make a sentence from the reader bar one visible phrase by default.
+// Keep references, operators, quoted expressions and two-word searches automatic.
+export function readerSearchMode(value) {
+  const s=value.trim();
+  return /^[\p{L}\p{M}]+(?: +[\p{L}\p{M}]+){2,}$/u.test(s)&&!/\b(?:AND|OR|NOT)\b/.test(s)?'phrase':'auto';
+}
+
 export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnotate,getAudio}={}){
   const {node,text,button,t,field,dialog,request,options,waitJob}=c;
   const panel=dialog('search.title',{id:'studio-search-dialog',wide:true});
@@ -76,8 +83,10 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
   const pause=button('audio.pause',()=>getAudio().pause()),resume=button('audio.resume',()=>getAudio().resume());
   const stop=button('audio.stop',()=>getAudio().stop()),back=button('audio.previous',()=>getAudio().previous());
   const forward=button('audio.next',()=>getAudio().next()),playStatus=node('span',null,'search-audio-state');
+  const voiceHelp=button('audio.voices',()=>getAudio().openVoices());voiceHelp.hidden=true;
   const transport=node('div',null,'studio-actions search-transport');transport.hidden=true;
-  transport.append(back,pause,resume,stop,forward,playStatus);
+  playStatus.setAttribute('role','status');
+  transport.append(back,pause,resume,stop,forward,playStatus,voiceHelp);
   const listenSettings=node('div',null,'studio-actions');
   listenSettings.append(spoken.label,skip.label,button('audio.playback',()=>getAudio().openPlayback()),
     button('audio.voices',()=>getAudio().openVoices()));
@@ -231,6 +240,12 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
     say(t(key(value.total_exact?'count':'partialCount'),{total:value.total,query:snapshot.query}));
     const labels={name,bookName},coverage=describeScope(c,snapshot,value,labels);
     const {totals,report}=concordance(c,value,labels);
+    if(value.mode==='phrase'&&readerSearchMode(snapshot.query)==='phrase'){
+      const allWords=button('search.tryWords',()=>{
+        mode.input.value='words';controls();return run();
+      });
+      coverage.summary.append(document.createTextNode(' '),allWords);
+    }
     stats.replaceChildren(coverage.title,coverage.summary,totals,report,coverage.scope);
     if(!value.results.length)results.replaceChildren(text('p',key('noResults')));
     else results.replaceChildren(...value.results.map((r,i)=>resultCard(c,r,value.offset+i,{
@@ -315,6 +330,7 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
   document.addEventListener('reader:narration',event=>{
     const d=event.detail;narrating=d.results&&!d.finished&&d.state!=='error';
     transport.hidden=!d.results;playStatus.textContent=d.message+(d.skipped?' · '+t('audio.skipped',{count:d.skipped}):'');
+    voiceHelp.hidden=d.state!=='error';
     pause.hidden=d.paused||d.finished;resume.hidden=!d.paused||d.finished;forward.disabled=d.finished;
     for(const el of results.querySelectorAll('.is-current,.narrating'))
       el.classList.toggle('narrating',narrating&&el.dataset.result===String(d.index));

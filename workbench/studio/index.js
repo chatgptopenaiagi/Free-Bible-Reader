@@ -3,7 +3,7 @@ import {scriptureLibrary} from './scripture-library.js';
 import {createCommon,node} from './common.js';
 import {captureSelection,selectedOrCurrent,verseBlock} from './selection.js';
 import {createLibrary} from './library.js';
-import {createAdvancedSearch} from './search.js';
+import {createAdvancedSearch,readerSearchMode} from './search.js';
 import {createWorkspaceStudio} from './workspace.js';
 import {createExporter} from './exports.js';
 import {createAudioStudio} from './audio.js';
@@ -50,7 +50,7 @@ export async function createStudio({reader,core,translator,layout,research}){
   svg.append(magnifier);submit.append(svg,common.text('span','menu.search'));
   form.append(input,submit);
   form.onsubmit=event=>{
-    event.preventDefault();search.open({text:input.value},{execute:!!input.value.trim()}).catch(common.notifyError);
+    event.preventDefault();search.open({text:input.value},{mode:readerSearchMode(input.value),execute:!!input.value.trim()}).catch(common.notifyError);
   };
   const voiceButton=common.button('audio.voices',()=>audio.openVoices(),'fbr-voices');
   voiceButton.id='reader-voice-center';
@@ -93,7 +93,10 @@ export async function createStudio({reader,core,translator,layout,research}){
     for(const item of document.querySelectorAll('[data-context-action="copy"],[data-context-action="copyReference"],[data-studio-key="action.print"]'))item.disabled=protect;
   }
   document.addEventListener('reader:chapter',refreshRights);
-  document.addEventListener('copy',event=>{
+  function protectClipboard(event){
+    if(event.target?.closest?.('[data-restricted=true]')){
+      event.preventDefault();common.notify(common.t('search.restricted'),true);return;
+    }
     const selection=window.getSelection();
     if(!selection?.rangeCount||selection.isCollapsed)return;
     const range=selection.getRangeAt(0);
@@ -101,7 +104,8 @@ export async function createStudio({reader,core,translator,layout,research}){
       .some(el=>range.intersectsNode(el))){
       event.preventDefault();common.notify(common.t('search.restricted'),true);
     }
-  });
+  }
+  for(const name of ['copy','cut','dragstart'])document.addEventListener(name,protectClipboard);
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.code==='KeyP'&&(restricted()||document.querySelector('dialog[open] [data-restricted=true]'))){
       e.preventDefault();common.notify(common.t('search.restricted'),true);

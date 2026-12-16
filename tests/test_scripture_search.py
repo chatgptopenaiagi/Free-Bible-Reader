@@ -157,6 +157,26 @@ class ScriptureSearch(unittest.TestCase):
                 self.assertNotEqual(result['methods']['tiny'], 'scan')
         self.assertEqual(before, hashlib.sha256(library.library_path().read_bytes()).digest())
 
+    def test_boolean_and_typo_candidates_never_lose_original_matches(self):
+        queries = ['credință AND dragoste', 'credință OR nădejde', 'dragoste AND NOT ură',
+                   '("viața veșnică" OR mântuire) AND Dumnezeu', 'cred* OR iub*',
+                   '("Împărăția lui" AND Dumnezeu) OR "viața veșnică"',
+                   '(NOT sunt OR mântuire) AND Dumnezeu', 'Dumnezeu OR NOT sunt',
+                   'NOT (altă OR Dumnezeu)', 'NOT NOT Dumnezeu']
+        typos = ['umnezeu', 'Dumnzeu', 'Dumneze', 'Dumnezee', 'DumnezeaU', 'Întuneric',
+                 'Dumnezeuu', 'Čredință', 'Straße', 'împaratia', 'שָׁלם']
+        for fts in (True, False):
+            search_index.manage('rebuild', 'tiny', enable_fts=fts)
+            for spelling in ('exact', 'folded'):
+                for mode, terms in [('boolean', queries), ('fuzzy', typos)]:
+                    for q in terms:
+                        with self.subTest(fts=fts, spelling=spelling, mode=mode, q=q):
+                            a = self.find(q, mode, diacritics=spelling)
+                            b = self.find(q, mode, diacritics=spelling, use_index=False)
+                            self.assertEqual((a['results'], a['stats']), (b['results'], b['stats']))
+                            if 'NOT' not in q:
+                                self.assertNotEqual(a['methods']['tiny'], 'scan')
+
     def test_index_corruption_cancellation_incremental_update_and_recovery(self):
         def action(name):
             return search_index.manage(name, 'tiny')['indexes'][0]

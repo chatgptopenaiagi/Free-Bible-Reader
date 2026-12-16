@@ -1,3 +1,4 @@
+import {flagExcerpt,restrictedSource} from './rights.js';
 import {selectedOrCurrent} from './selection.js';
 import {contrastRatio} from '/ui-core/themes/contrast.js';
 
@@ -25,7 +26,7 @@ export function collectionSelection(item){
   for(const member of item.members||[]){const value=member.snapshot,sources=value.blocks?.length?value.blocks:[value.source].filter(Boolean);
     if(value.type==='source_blocks')blocks.push(...value.blocks);
     else if(value.type==='corrections')blocks.push({text:value.corrected_text||value.body||'',kind:'correction',reference:sources[0]?.reference||'',label:sources[0]?.edition_name||'',source:sources[0]||null});
-    else{blocks.push(...sources);if(value.body)notes.push({text:value.body,reference:sources[0]?.reference||value.title||''});}
+    else{blocks.push(...sources);if(value.body)notes.push({text:value.body,reference:sources[0]?.reference||value.title||'',source:sources[0]||null});}
   }
   return{shape:'collection',collection_id:item.id,title:item.title,blocks,notes,text:blocks.map(x=>x.selected_text??x.text??'').join('\n')};
 }
@@ -51,14 +52,20 @@ export async function createWorkspaceStudio(common,{reader,getSelection=()=>null
   function renderTypes(){options(filter.input,types.map(value=>[value,t('workspace.'+value)]),activeType);}
   function showSource(container,blocks){
     container.replaceChildren();if(!blocks.length){container.append(text('p','workspace.noSource','meta'));return;}
-    for(const block of blocks){const section=node('section',null,'studio-source');section.append(node('strong',[block.edition_name||block.edition_id,block.reference||block.label].filter(Boolean).join(' · ')),node('p',block.selected_text??block.text??''));container.append(section);}
+    const catalog=reader.getCatalog();
+    for(const block of blocks){const section=flagExcerpt(node('section',null,'studio-source'),catalog,[block]);section.append(node('strong',[block.edition_name||block.edition_id,block.reference||block.label].filter(Boolean).join(' · ')),node('p',block.selected_text??block.text??''));container.append(section);}
   }
   function renderRows(){
     list.replaceChildren();count.textContent=t('workspace.count',{count:total});more.hidden=rows.length>=total;
     if(!rows.length){list.append(text('p','workspace.empty'));return;}
+    const catalog=reader.getCatalog();
     for(const item of rows){const card=node('article',null,'studio-card');card.dataset.itemId=item.id;
       card.append(node('h3',item.title||item.source?.reference||t('workspace.untitled')),node('p',item.body||item.corrected_text||sourceText(item),'studio-excerpt'),node('small',item.updated_at,'meta'));
-      const actions=node('div',null,'studio-actions');actions.append(button('workspace.edit',()=>edit(item)),button('workspace.export',()=>emitExport(item)),button('workspace.delete',async()=>{await request('workspace/delete',{id:item.id,revision:item.revision});common.notify(t('workspace.deleted'));await reload();await refreshAnnotations();}));
+      const blocks=item.blocks?.length?item.blocks:[item.source].filter(Boolean);
+      if(!item.body)flagExcerpt(card.querySelector('.studio-excerpt'),catalog,blocks);
+      const exportButton=button('workspace.export',()=>emitExport(item));
+      exportButton.disabled=blocks.some(block=>restrictedSource(catalog,block));
+      const actions=node('div',null,'studio-actions');actions.append(button('workspace.edit',()=>edit(item)),exportButton,button('workspace.delete',async()=>{await request('workspace/delete',{id:item.id,revision:item.revision});common.notify(t('workspace.deleted'));await reload();await refreshAnnotations();}));
       if(item.type==='savedsearch'||item.type==='history'&&item.data?.query)actions.prepend(button('workspace.openSearch',()=>{main.close();document.dispatchEvent(new CustomEvent('studio-open-saved-search',{detail:structuredClone(item.data)}));}));
       if(item.source?.edition_id&&item.source.book&&item.source.chapter!=null)actions.prepend(button('workspace.openPassage',async()=>{main.close();const verse=item.source.verse_start??item.source.verse??null;await reader.open({edition:item.source.edition_id,book:item.source.book,chapter:item.source.chapter,verse,selectedVerse:verse});}));
       if(item.type==='collections')actions.prepend(button('workspace.members',()=>edit(item)));
@@ -88,11 +95,18 @@ export async function createWorkspaceStudio(common,{reader,getSelection=()=>null
     heading.input.id='workspace-item-title';body.input.id='workspace-item-body';body.input.rows=5;tags.input.id='workspace-item-tags';
     const color=field('workspace.color','color',/^#[0-9a-f]{6}$/i.test(activeItem?.color||'')?activeItem.color:'#fff0a6');color.input.id='workspace-item-color';
     const corrected=field('workspace.corrected','textarea',activeItem?.corrected_text??blocks.map(x=>x.selected_text??x.text??'').join('\n'));corrected.input.id='workspace-item-correction';corrected.input.rows=6;
+    flagExcerpt(corrected.input,reader.getCatalog(),blocks);
     const source=node('div');showSource(source,blocks);
     editor.body.append(heading.label,body.label,tags.label);
     const savedQuery=field('workspace.savedQuery','text',activeItem?.data?.query||''),savedEdition=field('workspace.savedEdition','text',activeItem?.data?.edition||reader?.getCurrent()?.edition.id||'web');
     savedQuery.input.id='workspace-saved-query';savedEdition.input.id='workspace-saved-edition';
-    if(type==='savedsearch')editor.body.append(savedQuery.label,savedEdition.label);
+    if(type==='savedsearch'){
+      if(Array.isArray(activeItem?.data?.edition)){
+        savedEdition.input.value=activeItem.data.edition.map(id=>reader.getCatalog()?.editions.find(e=>e.id===id)?.name||id).join(', ');
+        savedEdition.input.readOnly=true;
+      }
+      editor.body.append(savedQuery.label,savedEdition.label);
+    }
     if(type==='highlights')editor.body.append(color.label);
     if(type==='corrections')editor.body.append(text('p','workspace.correctionNotice','notice'),corrected.label);
     editor.body.append(text('h3','workspace.original'),source);
@@ -100,7 +114,10 @@ export async function createWorkspaceStudio(common,{reader,getSelection=()=>null
       const members=node('div',null,'studio-list');members.id='workspace-collection-members';
       for(const member of activeItem.members||[]){const card=node('article',null,'studio-card');card.append(node('p',member.snapshot.title||member.snapshot.body||member.snapshot.blocks?.map(x=>x.reference).join(', ')||member.snapshot.source?.reference||t('workspace.untitled')),button('workspace.remove',async()=>{await request('collection/remove',{id:activeItem.id,member_id:member.id});await edit(activeItem,null,'collections');await reload();}));members.append(card);}
       editor.body.append(text('h3','workspace.members'),members,button('workspace.addCurrent',()=>saveCollection(snapshot(),activeItem.id)));
-      editor.footer.append(button('workspace.export',()=>emitExport(activeItem)));
+      const exportButton=button('workspace.export',()=>emitExport(activeItem));
+      const collection=collectionSelection(activeItem);
+      exportButton.disabled=[...collection.blocks,...collection.notes].some(block=>restrictedSource(reader.getCatalog(),block));
+      editor.footer.append(exportButton);
     }
     const save=button('workspace.save',async()=>{
       save.disabled=true;
@@ -110,7 +127,8 @@ export async function createWorkspaceStudio(common,{reader,getSelection=()=>null
         if(type==='corrections')patch.corrected_text=corrected.input.value;
         if(type==='savedsearch'){
           if(!savedQuery.input.value.trim()){common.notify(t('workspace.queryRequired'),true);return;}
-          patch.data={...(activeItem?.data||{}),query:savedQuery.input.value,edition:savedEdition.input.value};
+          patch.data={...(activeItem?.data||{}),query:savedQuery.input.value,
+            edition:savedEdition.input.readOnly?activeItem.data.edition:savedEdition.input.value};
         }
         const result=activeItem?await request('workspace/update',{id:activeItem.id,patch,revision:activeItem.revision}):await request('workspace/create',{type,...patch,source:blocks[0]||null,blocks});
         common.notify(t('workspace.saved'));editor.close();await reload();await refreshAnnotations();return result;

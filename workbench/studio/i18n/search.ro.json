@@ -145,5 +145,6 @@
   "search.referenceHelp": "Scrie o referință ca Ioan 3:16–18.",
   "search.proximityHelp": "Scrie cel puțin două cuvinte și alege o distanță între 0 și 100.",
   "search.fuzzyHelp": "Scrie un singur cuvânt de 3 până la 64 de caractere.",
-  "search.readMore": "Deschide rezultatele căutării"
+  "search.readMore": "Deschide rezultatele căutării",
+  "search.tryWords": "Caută toate cuvintele în orice ordine"
 }

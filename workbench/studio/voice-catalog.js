@@ -40,6 +40,7 @@ const romanian=['România','Romania','Romanian','română','românesc','romana',
 const regions={RO:['România','Romania','Rumänien'],DE:['Germany','Germania','Deutschland'],
   AT:['Austria','Österreich','Oesterreich'],GB:['Great Britain','United Kingdom','UK','Regatul Unit','Marea Britanie'],
   US:['United States','USA','Statele Unite','Vereinigte Staaten']};
+const qualityNames={low:'scăzută niedrig',medium:'medie mittel mittlere',high:'înaltă hoch hohe'};
 const status={
   installed:['installed','instalat','instalată','instalate','installiert'],
   download:['downloadable','download','available','disponibilă','disponibile','descărcare','herunterladen','verfügbar'],
@@ -63,7 +64,7 @@ export function describeVoice(v,ui='en',settings={}) {
   const offline=v.network_required===false || ['windows-sapi','windows-media','espeak-ng','piper'].includes(v.provider);
   const favorite=!!settings.favorites?.includes(key);
   const languages=[...new Set([ui,'en','ro','de'])];
-  const labels=[v.id,v.name,v.speaker,v.language,v.quality,v.accent,v.provider,v.engine_name,v.engine_package,
+  const labels=[v.id,v.name,v.speaker,v.language,v.quality,qualityNames[v.quality],v.accent,v.provider,v.engine_name,v.engine_package,
     v.voice_name,v.architecture,v.repository?.split('/').at(-2),v.license,code,nativeName,region,
     ...languages.flatMap(lang=>[localName(code,'language',lang),localName(region,'region',lang)]),
     ...regions[region]||[],...code==='ro'?romanian.slice(2,6):[],...code==='de'?['Deutsch','German','germană']:[],
@@ -80,7 +81,8 @@ function includes(v,term,haystack,ignoreMarks) {
     if(status[key].some(s=>label(s)===term))return active;
   }
   if(/^[a-z]{2}$/.test(term))
-    return v.code===term || v.region.toLowerCase()===term || (term==='uk'&&v.region==='GB');
+    return v.code===term || v.region.toLowerCase()===term || (term==='uk'&&v.region==='GB')
+      || [v.name,v.speaker].some(name=>name&&label(name).startsWith(term));
   if(['austria','österreich','osterreich','oesterreich'].includes(term))return v.region==='AT';
   if(['romania','românia','rumänien','rumanien'].includes(term))return v.region==='RO';
   return haystack.includes(term);
@@ -90,7 +92,8 @@ export function filterVoices(voices,filters={},ui='en') {
   const {tab='all',country,language,engine,quality,gender,offline,installed,favorite,
     ignoreMarks=true,sort='installed',query=''}=filters;
   const terms=foldLabel(query,ignoreMarks).split(' ').filter(Boolean);
-  const locale=/^([a-z]{2,3})[-_]([a-z]{2}|\d{3})$/i.exec(query.trim());
+  const locale=/^([a-z]{2,3})(?:[-_]|\s+)([a-z]{2}|\d{3})$/i.exec(query.trim());
+  const id=terms.join(' ');
   const result=voices.filter(v=>{
     if((tab==='installed'||installed) && !v.installed || tab==='download' && !v.downloadable ||
         (tab==='favorite'||favorite) && !v.favorite || tab==='ro' && v.code!=='ro' ||
@@ -99,6 +102,8 @@ export function filterVoices(voices,filters={},ui='en') {
         quality && String(v.quality)!==quality || gender && v.gender!==gender || offline && !v.offline)return false;
     if(locale)return v.code===canonicalSpeechLanguage(locale[1]) && v.region===locale[2].toUpperCase();
     if(!terms.length)return true;
+    // Keep engine IDs with internal short labels (e.g. ro-ro-x-vfv-local) searchable.
+    if(terms.length>1&&foldLabel(v.id,ignoreMarks).includes(id))return true;
     const haystack=foldLabel(v.labels+(v.favorite?' '+status.favorite.join(' '):''),ignoreMarks);
     return terms.every(term=>includes(v,term,haystack,ignoreMarks));
   });

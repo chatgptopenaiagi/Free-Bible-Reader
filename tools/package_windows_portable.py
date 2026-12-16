@@ -52,7 +52,35 @@ def main():
         for name, path in sorted(files.items()):
             archive.write(path, "FreeBibleReader/" + name)
         archive.writestr("FreeBibleReader/PORTABLE-MANIFEST.json", json.dumps(public, indent=2))
-        archive.writestr("FreeBibleReader/PORTABLE-README.txt", "FREE BIBLE READER " + manifest["version"] + "\n\nExtract this entire folder and open FreeBibleReader.exe.\nNo separate Python, Node, SQL Server or installer is required.\nKeep the small launcher window open while reading in your browser.\nPersonal libraries, notes, preferences and downloaded voices are stored in your Windows user profile, outside this folder.\nRomanian Biblia Libera is a draft New Testament, not a complete Bible.\n")
+        instructions = """Free Bible Reader {version} · Windows x64
+
+Română
+Extrage tot dosarul și deschide FreeBibleReader.exe. Lasă mica fereastră deschisă în timpul lecturii.
+Alege Română și Biblia Liberă. Această ediție este o schiță a Noului Testament.
+În Centrul vocilor, caută Mihai, apasă Ascultă mostra și confirmă descărcarea. Alege vocea implicită.
+Scrie Imparatia lui Dumnezeu în bara de căutare. Apasă Enter și apoi Ascultă toate rezultatele.
+La actualizare, închide aplicația și extrage noua versiune într-un dosar separat.
+Bibliotecile, însemnările și vocile descărcate rămân în profilul Windows. Folosește același browser și profil.
+
+English
+Extract the entire folder and open FreeBibleReader.exe. Leave the launcher open while reading.
+Select your language and Bible. The Romanian Biblia Liberă is a draft New Testament.
+In Voice Center, find a voice, try a sample, confirm any download and choose Set as default.
+Search in the top bar and press Enter. Choose Listen to all results.
+Close the reader before upgrading. Extract the new release into a separate folder.
+Personal libraries, notes and voices stay in your Windows profile. Use the same browser and browser profile.
+
+Deutsch
+Entpacken Sie den gesamten Ordner und öffnen Sie FreeBibleReader.exe. Lassen Sie das Startfenster geöffnet.
+Wählen Sie Sprache und Bibelausgabe. Die rumänische Biblia Liberă ist ein Entwurf des Neuen Testaments.
+Suchen Sie im Stimmenzentrum eine Stimme, hören Sie die Probe an und bestätigen Sie bei Bedarf den Download.
+Legen Sie die Standardstimme fest. Suchen Sie oben nach einer Bibelstelle und lassen Sie die Ergebnisse vorlesen.
+Schließen Sie die App vor dem Update und entpacken Sie die neue Fassung in einen eigenen Ordner.
+Bibliotheken, Notizen und Stimmen bleiben im Windows-Profil. Verwenden Sie dasselbe Browserprofil.
+
+https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v{version}
+"""
+        archive.writestr("FreeBibleReader/PORTABLE-README.txt", instructions.format(version=manifest["version"]))
     with zipfile.ZipFile(output) as archive:
         assert archive.testzip() is None
         evidence.mkdir(parents=True, exist_ok=True)

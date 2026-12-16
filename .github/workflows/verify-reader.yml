@@ -39,3 +39,25 @@ jobs:
       - name: JavaScript tests
         shell: pwsh
         run: ./runtime/node.exe --test (Get-ChildItem 'tests/ui/*.mjs' | ForEach-Object { $_.FullName })
+      - name: Fetch the two pinned installer inputs
+        if: github.ref == 'refs/heads/release/v0.4.3' && hashFiles('releases/v0.4.3/installer.json') != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $pins = Get-Content -LiteralPath 'releases/v0.4.3/installer.json' -Raw | ConvertFrom-Json
+          if ($pins.asset_id -notmatch '^[1-9][0-9]+$') { throw 'Expected a numeric release asset ID' }
+          gh release download v0.4.2-rc.1 --repo "$env:GITHUB_REPOSITORY" --pattern Free-Bible-Reader-0.3.5-windows-x64-setup.exe --output build/previous.exe
+          if ($LASTEXITCODE) { throw 'Could not retrieve the previous release' }
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/assets/$($pins.asset_id)" -H 'Accept: application/octet-stream' > build/candidate.exe
+          if ($LASTEXITCODE) { throw 'Release asset unavailable to read-only checks' }
+          if ((Get-FileHash build/candidate.exe).Hash -ne $pins.sha256) { throw 'Unexpected candidate' }
+      - name: Test production installer upgrade in a fresh Windows account
+        if: github.ref == 'refs/heads/release/v0.4.3' && hashFiles('releases/v0.4.3/installer.json') != ''
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'Browser harness missing' }
+          ./tools/verify_installer_upgrade.ps1

@@ -1,3 +1,4 @@
+import {flagExcerpt,restrictedSource} from './rights.js';
 import {nativeChapters} from '/reader-state.js';
 import {selectedOrCurrent,verseBlock} from './selection.js';
 import {selectionBlocks,collectionSelection} from './workspace.js';
@@ -68,12 +69,9 @@ export async function createExporter(common,{reader,getSelection=()=>null,getSea
     if(!blocks.length&&!attached.length)throw Error(t('export.noSelection'));
     return{blocks,notes:attached};
   }
-  function restricted(blocks){return blocks.some(block=>{
-    const edition=block.edition_id || block.source?.edition_id;
-    return edition && catalog?.editions.find(e=>e.id===edition)?.metadata?.export_allowed===false;
-  });}
+  function restricted(blocks){return blocks.some(block=>restrictedSource(catalog,block));}
   function toggle(){const multi=scope.input.value==='multichapter';start.label.hidden=end.label.hidden=!multi;collection.label.hidden=scope.input.value!=='collection';}
-  async function showPreview(){const token=++sequence;toggle();try{const value=await gather();if(token!==sequence)return;create.disabled=restricted(notes.input.checked ? [...value.blocks,...value.notes] : value.blocks);preview.replaceChildren();status.textContent=create.disabled?t('export.restricted'):t('export.previewCount',{count:value.blocks.length,notes:value.notes.length});for(const block of value.blocks.slice(0,5)){const part=node('section',null,'studio-source');part.append(node('strong',[block.edition_name||block.edition_id||block.label,block.reference].filter(Boolean).join(' · ')),node('p',block.selected_text??block.text));preview.append(part);}if(value.blocks.length>5)preview.append(text('p','export.previewLimited','meta'));}catch(error){if(token===sequence){create.disabled=true;preview.replaceChildren();status.textContent=error.message;}}}
+  async function showPreview(){const token=++sequence;toggle();try{const value=await gather();if(token!==sequence)return;create.disabled=restricted(notes.input.checked ? [...value.blocks,...value.notes] : value.blocks);preview.replaceChildren();status.textContent=create.disabled?t('export.restricted'):t('export.previewCount',{count:value.blocks.length,notes:value.notes.length});for(const block of value.blocks.slice(0,5)){const part=flagExcerpt(node('section',null,'studio-source'),catalog,[block]);part.append(node('strong',[block.edition_name||block.edition_id||block.label,block.reference].filter(Boolean).join(' · ')),node('p',block.selected_text??block.text));preview.append(part);}if(value.blocks.length>5)preview.append(text('p','export.previewLimited','meta'));}catch(error){if(token===sequence){create.disabled=true;preview.replaceChildren();status.textContent=error.message;}}}
   function settings(){return{font:font.input.value,font_size:Number(size.input.value),paper:paper.input.value,alignment:alignment.input.value,margins_mm:Object.fromEntries(Object.entries(margins).map(([key,value])=>[key,Number(value.input.value)])),header:header.input.value,footer:footer.input.value,page_numbers:pages.input.checked,include_notes:notes.input.checked,include_references:refs.input.checked,include_source_labels:sources.input.checked};}
   async function showArtifact(artifact){
     lastArtifact=artifact;result.replaceChildren();result.append(node('strong',artifact.filename),node('span',t('export.ready',{bytes:artifact.bytes}),'meta'));

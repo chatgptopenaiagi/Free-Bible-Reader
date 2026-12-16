@@ -161,12 +161,14 @@ def _boolean(query, normalize, whole):
         if count > 32:
             raise ValueError('SEARCH_TERM_LIMIT')
         if token.startswith('"'):
-            return 'term', _literal(normalize(token[1:-1]), whole)
+            phrase = normalize(token[1:-1])
+            return 'term', _literal(phrase, whole), phrase, whole, False
         prefix = token.endswith('*')
         word = token[:-1] if prefix else token
         if not word or '*' in word or not _WORD.search(word):
             raise ValueError('INVALID_BOOLEAN_QUERY')
-        return 'term', _literal(normalize(word), True, prefix)
+        term = normalize(word)
+        return 'term', _literal(term, True, prefix), term, True, prefix
 
     def conjunction(depth):
         nonlocal pos
@@ -189,6 +191,31 @@ def _boolean(query, normalize, whole):
     if peek() is not None:
         raise ValueError('INVALID_BOOLEAN_QUERY')
     return tree
+
+
+def _necessary(node, fts):
+    """A positive, possibly weaker condition. Never negate an approximate filter."""
+    tag = node[0]
+    if tag == 'not':
+        return None
+    if tag == 'term':
+        term, whole, prefix = node[2:]
+        value = fold(term, 'folded')
+        if not value:
+            return None
+        if fts:
+            if not whole or not value.isalnum():
+                return None
+            return ('"' + value + '"' + ('*' if prefix else ''), [])
+        return 'instr(value, ?)', [value]
+    left = _necessary(node[1], fts)
+    right = _necessary(node[2], fts)
+    if not left or not right:
+        # Either positive conjunct is required. Both branches of a union must
+        # be representable or the filter could lose legitimate results.
+        return (left or right) if tag == 'and' else None
+    op = ' AND ' if tag == 'and' else ' OR '
+    return '(' + left[0] + op + right[0] + ')', left[1] + right[1]
 
 
 def _evaluate(node, text):
@@ -305,7 +332,22 @@ class Query:
     def candidates(self, fts):
         """A conservative superset, checked again against the original text."""
         if (self.policy.historical or self.policy.case_sensitive or
-                self.mode in ('across', 'fuzzy', 'reference', 'boolean')):
+                self.mode in ('across', 'reference')):
+            return None
+        if self.mode == 'boolean':
+            if fts and (condition := _necessary(self.tree, True)):
+                return 'SELECT rowid FROM tokens WHERE tokens MATCH ?', [condition[0]]
+            if condition := _necessary(self.tree, False):
+                return 'SELECT rowid FROM normalized WHERE ' + condition[0], condition[1]
+            return None
+        if self.mode == 'fuzzy':
+            # One insertion, removal or substitution leaves at least one of
+            # two disjoint halves intact. Test the original word afterwards.
+            term = self.terms[0]
+            cut = len(term) // 2
+            halves = [fold(s, 'folded') for s in (term[:cut], term[cut:])]
+            if all(halves):
+                return ('SELECT rowid FROM normalized WHERE instr(value, ?) OR instr(value, ?)', halves)
             return None
         if self.phrase:
             needle = fold(self.phrase, 'folded')

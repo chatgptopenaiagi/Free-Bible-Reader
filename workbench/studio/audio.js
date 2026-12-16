@@ -304,16 +304,23 @@ export async function createAudioStudio(common,{reader,getSelection}){
   async function ensureUnits(token){
     if(plan.results){
       const p=plan;preparing=true;state='generating';renderStatus();
-      while(p.unitIndex<=p.until){
+      let direction=p.direction||1;
+      p.direction=1;
+      while(p.unitIndex>=p.start&&p.unitIndex<=p.until){
         const index=p.unitIndex,item=await p.getItem(index);
         if(token!==epoch||p!==plan)return;
         if(!item)throw Error(t('audio.noText'));
         if(!p.skip||choice(language(item.language),item)){
-          p.item=item;preparing=false;renderStatus();return;
+          p.item=item;p.playable=index;preparing=false;renderStatus();return;
         }
-        p.skipped++;p.unitIndex++;
+        p.skipped++;p.unitIndex+=direction;
+        if(p.unitIndex<p.start&&p.playable!=null){
+          // No earlier playable passage. Return to the first one.
+          p.unitIndex=p.playable;direction=1;
+        }
         if(p.skipped%40===0)await new Promise(r=>setTimeout(r,0));
       }
+      if(p.playable!=null)p.unitIndex=p.playable;
       finish();return;
     }
     if(plan.units)return;
@@ -403,7 +410,9 @@ export async function createAudioStudio(common,{reader,getSelection}){
     if(!plan||preparing)return;
     const index=plan.unitIndex+direction;
     const repeat=plan.results?plan.repeat:settings.repeat&&!plan.continuous&&!currentItem?.voice_preview;
-    if(plan.results&&index>=plan.start&&index<=plan.until)plan.unitIndex=index;
+    if(plan.results&&index>=plan.start&&index<=plan.until){
+      plan.direction=direction;plan.unitIndex=index;
+    }
     else if(plan.units&&index>=0&&index<plan.units.length)plan.unitIndex=index;
     else if(direction>0&&plan.continuous&&plan.chapterIndex===plan.chapters.length-1&&reader.getCurrent()?.next){
       const nextChapter=reader.getCurrent().next;
@@ -414,7 +423,7 @@ export async function createAudioStudio(common,{reader,getSelection}){
       if(direction>0){if(automatic&&repeat)return restart();finish();}
       return;
     }
-    if(finished)beginSession();
+    if(finished||state==='error')beginSession();
     plan.part=0;finished=false;await schedule();
   }
   let waitingForNext=false;

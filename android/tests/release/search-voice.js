@@ -17,6 +17,8 @@ choose('#reader-bible-query','Imparatia lui Dumnezeu','input');
 $('#reader-open-search').click();
 await until(()=>$('.search-result mark'),'initial results');
 const initial=$('.search-message').textContent;
+if(!initial.includes('64')||!$('.search-result mark').textContent.includes('Împărăția lui Dumnezeu'))
+  throw Error('Reader did not prefer a continuous phrase');
 choose('#studio-search-mode','phrase');
 $('#studio-search-submit').click();
 await until(()=>!$('#studio-search-submit').disabled&&$('.search-result mark'),'exact phrase');

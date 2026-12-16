@@ -136,7 +136,11 @@ async function searchAndListen(){
   assert.ok(await l('#studio-search-scope option[value=OT]').evaluate(option=>option.disabled));
   assert.ok(await l('#studio-search-scope option[value=NT]').evaluate(option=>!option.disabled));
   const automatic=await l('.search-message').innerText();
-  check('Typing an unaccented query in the reader opens populated results');
+  assert.equal(await value(mode),'phrase');assert.match(automatic,/64/);
+  assert.match(await l(first+' mark').first().innerText(),/Împărăția lui Dumnezeu/);
+  await click(button('tryWords'));await wait(submit+':enabled');await wait(first+' mark');
+  assert.equal(await value(mode),'words');assert.match(await l('.search-message').innerText(),/66/);
+  check('Reader opens the accented phrase, with an explicit switch to all words in any order');
   await submitQuery(phrase,'phrase');
   const counts=await l('.search-totals [data-stat]').evaluateAll(items=>Object.fromEntries(items.map(n=>[n.dataset.stat,Number(n.querySelector('dd').textContent)])));
   assert.deepEqual(counts,{verses:64,occurrences:65,books:10,chapters:39,translations:1});
