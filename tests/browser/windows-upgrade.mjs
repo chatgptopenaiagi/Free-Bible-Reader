@@ -131,7 +131,11 @@ try{
   console.log('PASS Translation, position, selected verse, voice preference and model checksum');
   if(!before){
     const v=(await api('voices')).voices.find(v=>v.provider===baseline.provider&&v.id===baseline.voice);
+    assert.ok(v,'A second request must see the same installed voice during startup');
     assert.equal(v.installed,true);
+    await l('#studio-player[data-catalog="ready"]').waitFor({state:'attached'});
+    assert.equal(await l('#studio-audio-provider').inputValue(),baseline.provider);
+    assert.equal(await l('#studio-audio-voice').inputValue(),baseline.voice);
     if(baseline.voice===mi)assert.equal(v.runtime_tested,true);
     await l('#reader-bible-query').fill('pastreaza');
     await l('#reader-open-search').click();

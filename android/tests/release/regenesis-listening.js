@@ -26,6 +26,8 @@ for (const [edition, name, voice] of [
     choose('reader-chapter',117);
     await until(() => verse('Ps.117.2'), 'Psalm 117');
     verse('Ps.117.2').click();
+    // Scripture navigation is available before Android finishes enumerating voices.
+    await until(() => document.querySelector('#studio-audio-provider:enabled option[value="piper"]'), 'Piper provider');
     choose('studio-audio-provider','piper');
     choose('studio-audio-voice',voice);
     element('studio-audio-settings').click();

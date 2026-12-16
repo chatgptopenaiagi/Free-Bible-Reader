@@ -36,6 +36,7 @@ MAX_CACHE_BYTES = 256 * 1024 * 1024
 MAX_CACHE_FILES = 100  # WAV plus sidecar count: at most 50 completed pairs.
 _work_lock = threading.Lock()
 _process_lock = threading.Lock()
+_discovery_lock = threading.Lock()
 _native_cache = None
 _native_cache_time = 0.0
 _espeak_cache = None
@@ -201,7 +202,8 @@ def _native_catalog(refresh=False):
     global _native_cache, _native_cache_time
     if sys.platform != 'win32':
         return {'voices':[],'errors':[{'provider':'windows-native','error':'WINDOWS_SPEECH_UNAVAILABLE'}]}
-    if _native_cache is not None and (not refresh or _process_lock.locked()) and time.monotonic() - _native_cache_time < 300:
+    if _native_cache is not None and (_process_lock.locked() or
+                                      (not refresh and time.monotonic() - _native_cache_time < 300)):
         return _native_cache
     try:
         value = _run_owned(_native_command('catalog'), timeout=25,
@@ -249,6 +251,14 @@ def _espeak_catalog(refresh=False):
         return {'voices':[],'available':False,'errors':[{'provider':'espeak-ng','error':getattr(error,'code','ESPEAK_RUNTIME_UNAVAILABLE')}]}
 
 def voice_catalog(refresh=False):
+    # Multiple windows can start together. Serialize discovery separately from
+    # synthesis so a second reader waits for the cached system and eSpeak lists
+    # instead of reporting both providers as missing during their first probe.
+    with _discovery_lock:
+        return _collect_voices(refresh)
+
+
+def _collect_voices(refresh):
     native = _native_catalog(refresh)
     espeak = _espeak_catalog(refresh)
     voices = list(native.get('voices', []))+list(espeak['voices'])

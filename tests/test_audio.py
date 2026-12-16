@@ -1,4 +1,5 @@
 """Speech service isolation/validation tests. Real provider samples are separate evidence."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
@@ -20,6 +21,58 @@ class AudioTests(unittest.TestCase):
         self.patch.start()
     def tearDown(self):
         self.patch.stop();self.temp.cleanup()
+    def test_simultaneous_discovery_waits_for_cold_provider_probes(self):
+        started = threading.Event()
+        release = threading.Event()
+        competing = threading.Event()
+        calls = []
+
+        def fake_probe(refresh):
+            calls.append(refresh)
+            if len(calls) == 1:
+                started.set()
+                if not release.wait(5):
+                    raise AssertionError("First discovery never released")
+            elif not release.is_set():
+                return {"voices": [], "errors": [{"error": "PROVIDER_BUSY"}]}
+            return {"voices": [{"provider": "windows-sapi", "id": "test", "installed": True}], "errors": []}
+
+        def read_again():
+            competing.set()
+            return audio.voice_catalog()
+
+        system = {"voices": [{"provider": "espeak-ng", "id": "ro", "installed": True}],
+                  "available": True, "errors": []}
+        with mock.patch.object(audio, "_native_catalog", side_effect=fake_probe), \
+             mock.patch.object(audio, "_espeak_catalog", return_value=system), \
+             mock.patch.object(audio, "_manifest", return_value={"voices": []}), \
+             ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(audio.voice_catalog)
+            try:
+                self.assertTrue(started.wait(5))
+                second = pool.submit(read_again)
+                self.assertTrue(competing.wait(5))
+                self.assertFalse(second.done())
+                self.assertTrue(audio._discovery_lock.locked())
+            finally:
+                release.set()
+            for future in (first, second):
+                result = future.result(timeout=5)
+                self.assertEqual(result["errors"], [])
+                self.assertEqual([v["id"] for v in result["voices"]], ["test", "ro"])
+
+    def test_refresh_uses_previous_windows_list_when_speech_is_active(self):
+        cached = {"voices": [{"id": "previous"}], "errors": []}
+        busy = mock.Mock()
+        busy.locked.return_value = True
+        with mock.patch.object(audio.sys, "platform", "win32"), \
+             mock.patch.object(audio, "_native_cache", cached), \
+             mock.patch.object(audio, "_native_cache_time", -600), \
+             mock.patch.object(audio, "_process_lock", busy), \
+             mock.patch.object(audio, "_run_owned") as process:
+            self.assertIs(audio._native_catalog(refresh=True), cached)
+            process.assert_not_called()
+
     def test_text_and_speed_bounds_before_any_provider(self):
         for request,code in [({'text':''},'INVALID_TEXT'),({'text':'x'*25001},'INVALID_TEXT'),({'text':'a\0b'},'INVALID_TEXT'),({'text':'abc','speed':True},'INVALID_SPEED'),({'text':'abc','speed':float('nan')},'INVALID_SPEED'),({'text':'abc','speed':2.1},'INVALID_SPEED')]:
             with self.subTest(code=code),self.assertRaises(audio.AudioError) as error:audio.synthesize(request)
