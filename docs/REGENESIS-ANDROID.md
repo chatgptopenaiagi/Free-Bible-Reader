@@ -1,5 +1,7 @@
 # Android emulator acceptance
 
+> Historical v0.4.2-rc.1 evidence. Use the [0.4.3 report](../BUILD-REPORT.md) and [current verification guide](VERIFICATION.md) for this release.
+
 The RC bundles 21 editions and both native Android Piper runtimes. The Romanian Biblia Liberă draft New Testament and Luther 1912 are available at install. Full Romanian acceptance uses the separately acquired CrossWire RomCor 2.1 module, the 2014 SBIR revision. The user acquires the optional Mihai and Thorsten voice weights from their publisher. RomCor export restrictions govern all four document formats and reusable audiobook creation. [Android build and native sources](ANDROID-BUILD.md) · [Edition catalogue](TRANSLATIONS.md)
 
 Install the app and matching test APK on a dedicated Android API 26+ device or emulator. Prime the optional content through the normal application routes, then switch the emulator to airplane mode. The test scripts use the installed WebView and application's local HTTP and speech services. Each scenario must return `INSTRUMENTATION_CODE: -1`. The following commands affect only the device selected in `$device`.

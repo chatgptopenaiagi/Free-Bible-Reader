@@ -1,5 +1,7 @@
 # Rights-cleared successor engineering report
 
+> Historical v0.4.2-rc.1 evidence. Use the [0.4.3 report](../BUILD-REPORT.md) and [current verification guide](VERIFICATION.md) for this release.
+
 The source snapshot retains the offline reader, Windows speech engines, Android adapters, library manager, cross-reference tools, annotations and document export. The preservation checkpoint is `c32b677abfe60bf7d25c6505f825ca1a750ea6a2` on the local `regenesis/offline-reader` branch. Its tested recovery bundle is `DELIVERY/preservation-002/regenesis-c32b677-incremental.bundle` in the preserved workspace. The successor branch uses independent history to keep the excluded source blobs outside its ancestry.
 
 ## Reading library
