@@ -27,7 +27,7 @@ import urllib.request
 import uuid
 import wave
 from .paths import data_root, public_root
-from . import pack_transfer, voice_models
+from . import pack_transfer, voice_models, piper_session
 from free_bible_reader.android_voice_policy import canonical_language
 
 MAX_TEXT = 25000
@@ -152,6 +152,7 @@ def _run_owned(command, cancellation=None, timeout=300, environment=None, expect
         raise AudioError('PROVIDER_BUSY')
     process = None
     try:
+        piper_session.session.close()
         child_env = os.environ.copy()
         child_env.update({'PYTHONPATH':'','PYTHONHOME':'','NODE_PATH':''})
         child_env.update(environment or {})
@@ -350,6 +351,7 @@ def _verify_stage(voice, stage, cancellation=None, local_pair=False):
 def _activate(voice, stage, cancellation, local_pair=False):
     ident = voice['id']
     target = _voice_path(ident)
+    piper_session.session.close()
     _verify_stage(voice, stage, cancellation, local_pair)
     _check_cancel(cancellation)
     backup = target.with_name(ident+'.previous')
@@ -441,6 +443,7 @@ def verify_voice(voice_id, cancellation=None):
 def remove_voice(voice_id):
     voice = _voice(voice_id)
     with _change_voice(voice_id):
+        piper_session.session.close()
         folders = [p for p in (_voice_path(voice_id), _staging(voice)) if p.is_dir()]
         if not folders:
             return {'status':'NOT_INSTALLED','voice_id':voice_id}
@@ -557,11 +560,6 @@ def synthesize(request, cancellation=None, progress=None):
                 raise AudioError('VOICE_NOT_INSTALLED_OR_CORRUPT')
             folder = _voice_path(voice_id)
             payload.update(model_path=str(folder/(voice_id+'.onnx')),config_path=str(folder/(voice_id+'.onnx.json')))
-            if getattr(sys,'frozen',False):
-                command = [sys.executable,'--tts-worker',str(job)]
-            else:
-                command = [sys.executable,'-m','studio.piper_worker',str(job)]
-            environment = {}
         elif provider == 'espeak-ng':
             voice = next((item for item in _espeak_catalog()['voices'] if item['id']==voice_id),None)
             if voice is None:
@@ -586,7 +584,18 @@ def synthesize(request, cancellation=None, progress=None):
             else:
                 json.dump(payload,stream,ensure_ascii=False)
         _emit(progress,phase='synthesis',provider=provider,voice_id=voice_id)
-        _run_owned(command,cancellation=cancellation,timeout=300,environment=environment,expect_json=(provider!='espeak-ng'))
+        if provider == 'piper':
+            if not _process_lock.acquire(blocking=False):
+                raise AudioError('PROVIDER_BUSY')
+            try:
+                piper_session.session.synthesize(
+                    job, output, [payload['model_path'], payload['config_path']], public_root(), cancellation)
+            except piper_session.SessionError as exc:
+                raise AudioError(exc.code) from None
+            finally:
+                _process_lock.release()
+        else:
+            _run_owned(command,cancellation=cancellation,timeout=300,environment=environment,expect_json=(provider!='espeak-ng'))
         _check_cancel(cancellation)
         info = _wav_info(output)
         result = {'status':'READY','id':artifact_id,'artifact_id':artifact_id,'path':str(output),'file_name':output.name,

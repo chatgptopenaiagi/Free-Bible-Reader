@@ -16,7 +16,7 @@ SOURCE_FILES = (
     'LICENSE', 'THIRD-PARTY-NOTICES.md', 'app.py', 'pyproject.toml', 'requirements-build.txt',
     'requirements-tts.txt', 'requirements-linux.txt', 'docs/DEVELOPMENT.md', 'docs/VOICE-INSTALLATION.md',
     'installer/FreeBibleReader.iss', 'studio/api.py', 'studio/audio.py', 'studio/piper_worker.py',
-    'studio/voice_models.py', 'studio/voice_manifest.json', 'studio/windows_speech.ps1',
+    'studio/piper_session.py', 'studio/voice_models.py', 'studio/voice_manifest.json', 'studio/windows_speech.ps1',
     'workbench/studio/audio.js', 'workbench/studio/voice-center.js', 'workbench/studio/voice-catalog.js',
     'workbench/studio/audiobooks.js', 'tools/build_windows.ps1', 'tools/package_windows_portable.py',
     'tools/build_python.py', 'tools/build_linux.py', 'tools/verify_linux.py', 'tools/package_desktop_speech.py',

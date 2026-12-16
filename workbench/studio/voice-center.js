@@ -84,6 +84,7 @@ export function createVoiceCenter(c,host) {
     }
     render();filter.input.focus();
   }
+  let initialSort=true;
   function populate(){
     const items=(key,values,heading,change='')=>{
       const control=fields[key];
@@ -99,6 +100,7 @@ export function createVoiceCenter(c,host) {
     items('gender',['female','male'].map(v=>[v,t('audio.'+v)]),'gender');
     items('sort',['name','reverse','country','language','provider','quality','size','installed','favorite','recent']
       .map(v=>[v,t('audio.sort.'+v)]),null,'installed');
+    if(initialSort){fields.sort.value='installed';initialSort=false;}
     filter.input.placeholder=t('audio.placeholder');
     progress.setAttribute('aria-label',t('audio.downloadProgress'));
     windows.dataset.studioKey=isAndroid()?'audio.androidSettings':'audio.windowsSettings';
@@ -201,12 +203,14 @@ export function createVoiceCenter(c,host) {
     for(const [k,f] of Object.entries(fields))filters[k]=f.type==='checkbox'?f.checked:f.value;
     const results=filterVoices(voices,filters,language());
     if(filters.sort==='installed'){
-      const rank=v=>v.installed?(settings.byLanguage[v.code]?.voice===v.id?0:1):2;
+      const rank=v=>v.installed?(settings.byLanguage[v.code]?.voice===v.id?0:1):v.downloadable?2:3;
       results.sort((a,b)=>rank(a)-rank(b)||Number(!!a.noncommercial)-Number(!!b.noncommercial));
     }
     const totalBytes=voices.reduce((sum,v)=>sum+(v.storage_bytes||0)+(v.partial_bytes||0),0);
     counts.textContent=t('audio.counts',{total:results.length,installed:results.filter(v=>v.installed).length,
       download:results.filter(v=>v.downloadable).length});
+    const unavailable=results.filter(v=>!v.installed&&!v.downloadable).length;
+    if(unavailable)counts.textContent+=' · '+t('audio.unavailableCount',{count:unavailable});
     storage.hidden=tab!=='storage';storage.textContent=t('audio.storage',{size:size(totalBytes)});
     for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.voiceTab===tab));
     refresh.disabled=importButton.disabled=busy||refreshing;

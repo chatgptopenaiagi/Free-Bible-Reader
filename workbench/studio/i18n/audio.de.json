@@ -210,5 +210,9 @@
   "audio.systemMissing": "Sprachdaten fehlen · Geräteeinstellungen prüfen",
   "audio.bookRestricted": "Für diese Ausgabe können keine Hörbücher erstellt werden.",
   "audio.bookMatching": "Eine passende Stimme in dieser Sprache installieren, die das Erstellen von Hörbüchern erlaubt.",
-  "audio.bookNotice": "Bitte die Nutzungsbedingungen für Ausgabe und Stimme beachten und die Quellenangaben für beide beibehalten."
+  "audio.bookNotice": "Bitte die Nutzungsbedingungen für Ausgabe und Stimme beachten und die Quellenangaben für beide beibehalten.",
+  "audio.unavailableCount": "Sonstige oder fehlende Daten {count}",
+  "audio.error.SPEECH_WORKER_EXITED": "Die Stimme wurde unerwartet beendet. Schließen Sie nicht benötigte Apps und wählen Sie Fortsetzen, um die Stelle erneut zu hören.",
+  "audio.error.SILENT_AUDIO_OUTPUT": "Die Stimme lieferte keinen Ton. Prüfen oder reparieren Sie sie im Stimmenzentrum.",
+  "audio.error.INVALID_AUDIO_OUTPUT": "Die Audiodatei war unvollständig. Prüfen Sie die Stimme und versuchen Sie es erneut."
 }

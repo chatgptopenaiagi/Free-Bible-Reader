@@ -146,5 +146,6 @@
   "search.proximityHelp": "Mindestens zwei Wörter und einen Abstand von 0 bis 100 eingeben.",
   "search.fuzzyHelp": "Ein Wort mit 3 bis 64 Zeichen eingeben.",
   "search.readMore": "Suchergebnisse öffnen",
-  "search.tryWords": "Alle Wörter in beliebiger Reihenfolge suchen"
+  "search.tryWords": "Alle Wörter in beliebiger Reihenfolge suchen",
+  "search.breakdown": "Konkordanz, Suchbereich und Kriterien"
 }

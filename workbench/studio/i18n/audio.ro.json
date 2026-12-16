@@ -210,5 +210,9 @@
   "audio.systemMissing": "Lipsesc datele limbii · verifică setările dispozitivului",
   "audio.bookRestricted": "Nu poți crea cărți audio pentru această ediție.",
   "audio.bookMatching": "Instalează o voce compatibilă în această limbă care permite crearea de cărți audio.",
-  "audio.bookNotice": "Verifică dacă termenii ediției și ai vocii permit utilizarea dorită. Păstrează mențiunile de autor pentru ambele."
+  "audio.bookNotice": "Verifică dacă termenii ediției și ai vocii permit utilizarea dorită. Păstrează mențiunile de autor pentru ambele.",
+  "audio.unavailableCount": "Alte voci sau date lipsă {count}",
+  "audio.error.SPEECH_WORKER_EXITED": "Vocea s-a oprit neașteptat. Închide aplicațiile pe care nu le folosești și apasă Reia pentru a încerca din nou.",
+  "audio.error.SILENT_AUDIO_OUTPUT": "Vocea nu a produs sunet. Verifică sau repară vocea în Centrul vocilor.",
+  "audio.error.INVALID_AUDIO_OUTPUT": "Fișierul audio este incomplet. Verifică vocea și încearcă din nou."
 }

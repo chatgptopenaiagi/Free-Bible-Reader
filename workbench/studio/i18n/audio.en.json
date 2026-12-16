@@ -210,5 +210,9 @@
   "audio.systemMissing": "Language data missing · check device settings",
   "audio.bookRestricted": "Audiobook creation is unavailable for this edition.",
   "audio.bookMatching": "Install a compatible voice in this language that allows audiobook creation.",
-  "audio.bookNotice": "Make sure the edition and voice terms permit your intended use. Keep the attribution for both."
+  "audio.bookNotice": "Make sure the edition and voice terms permit your intended use. Keep the attribution for both.",
+  "audio.unavailableCount": "Other or missing data {count}",
+  "audio.error.SPEECH_WORKER_EXITED": "The voice stopped unexpectedly. Close unused apps and press Resume to retry this passage.",
+  "audio.error.SILENT_AUDIO_OUTPUT": "The voice produced no sound. Verify or repair it in Voice Center.",
+  "audio.error.INVALID_AUDIO_OUTPUT": "The audio file was incomplete. Verify the voice and try again."
 }

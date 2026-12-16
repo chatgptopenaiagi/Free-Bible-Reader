@@ -9,7 +9,16 @@ assert.equal(target.hostname,'127.0.0.1');
 assert.equal(process.env.FBR_ACCEPTANCE_PROFILE,'disposable');
 const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:940}});
-const errors=[],requests=[],out=process.env.READER_EVIDENCE;
+const errors=[],requests=[],failures=[],out=process.env.READER_EVIDENCE;
+page.on('response',async response=>{
+  const u=new URL(response.url());if(u.origin!==target.origin||!u.pathname.startsWith('/api/studio/'))return;
+  if(response.ok()&&!u.pathname.endsWith('/job'))return;
+  const body=await response.json().catch(()=>null);
+  if(!response.ok()||body?.state==='FAILED'){
+    const record={status:response.status(),path:u.pathname,code:body?.error?.code||body?.code,kind:body?.kind};
+    failures.push(record);console.log('Operation failed',JSON.stringify(record));
+  }
+});
 const start=new Date().toISOString();
 await fs.mkdir(out,{recursive:true});
 page.setDefaultTimeout(75000);
@@ -55,13 +64,13 @@ try{
   await l('#studio-search-listen-all').click();
   await page.waitForFunction(()=>window.runRecord.done||window.runRecord.error,null,{timeout:1500000});
   const result=await page.evaluate(()=>window.runRecord);
-  await fs.writeFile(path.join(out,'playlist.json'),JSON.stringify({start,end:new Date().toISOString(),result,errors,requests},null,2));
+  await fs.writeFile(path.join(out,'playlist.json'),JSON.stringify({start,end:new Date().toISOString(),result,errors,requests,failures},null,2));
   assert.equal(result.error,undefined);
   assert.equal(result.ended,64);
   assert.equal(requests.length,64);
   assert.ok(requests.every(v=>v.voice==='ro_RO-mihai-medium'&&v.language==='ro'&&v.speed===2));
   assert.equal(new Set(result.played.map(v=>v.ref)).size,64);
   assert.ok(result.played.every((v,i)=>v.index===i&&v.card===i));
-  assert.deepEqual(errors,[]);
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
   console.log('PASS All 64 passages played in order with Mihai, including both page transitions');
 }finally{await browser.close();}

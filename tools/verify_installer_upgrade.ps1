@@ -14,8 +14,11 @@ $env:READER_RUNTIME_STATE = Join-Path $profileDirectory 'runtime.json'
 $env:BROWSER_EXECUTABLE = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft\Edge\Application\msedge.exe'
 if (!(Test-Path $env:BROWSER_EXECUTABLE)) { throw 'Microsoft Edge is required' }
 $prior = Join-Path $PWD 'build\previous.exe'
-$new = Join-Path $PWD 'build\candidate.exe'
-$pins = Get-Content -LiteralPath 'releases/v0.4.3/installer.json' -Raw | ConvertFrom-Json
+$new = Join-Path $PWD 'dist\hosted\Free-Bible-Reader-0.4.3-windows-x64-setup.exe'
+$pins = Get-Content -LiteralPath "$new.manifest.json" -Raw | ConvertFrom-Json
+if ($pins.kind -ne 'production' -or $pins.app_id -ne '{86957E89-5028-4A68-ACDA-98ECD7AD2D6F}' -or $pins.version -ne '0.4.3') {
+    throw 'Wrong installer identity'
+}
 if ($pins.sha256 -cnotmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $new).Hash -ne $pins.sha256) {
     throw 'Installer fingerprint mismatch'
 }
@@ -29,6 +32,15 @@ function Test-ReaderUpgradePhase([string]$Installer,[string]$Version,[string]$Ph
     $registered = Get-ItemProperty -LiteralPath $registration
     if ($registered.DisplayVersion -ne $Version -or !(Test-Path $exe)) { throw 'Application or registration mismatch' }
     Write-Output "Installed and registered version $Version"
+    if ($Phase -eq 'after') {
+        $manifest = Get-Content 'dist/hosted/app-build-manifest.json' -Raw | ConvertFrom-Json
+        foreach ($file in $manifest.files) {
+            if ((Get-FileHash -LiteralPath (Join-Path $install $file.relative_path)).Hash -ne $file.sha256) {
+                throw "Incorrect installed file $($file.relative_path)"
+            }
+        }
+        Write-Output "Verified $($manifest.files.Count) installed files"
+    }
     $reader = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -ArgumentList @('--no-browser','--profile-dir',('"{0}"' -f $profileDirectory))
     $state = $null
     for ($i=0; $i -lt 240; $i++) {
@@ -42,7 +54,7 @@ function Test-ReaderUpgradePhase([string]$Installer,[string]$Version,[string]$Ph
     if ($state.pid -ne $reader.Id -or $state.url -notmatch '^http://127\.0\.0\.1:\d+/$') {
         throw 'Reader startup failed'
     }
-    node tests/browser/windows-upgrade.mjs $Phase
+    ./runtime/node.exe tests/browser/windows-upgrade.mjs $Phase
     if ($LASTEXITCODE) { throw "Upgrade verification failed in $Phase" }
     Invoke-RestMethod -Uri ($state.url+'api/studio/quit') -Method Post -ContentType 'application/json' -Body '{}' | Out-Null
     if (!$reader.WaitForExit(30000) -or $reader.ExitCode) { throw 'Launcher did not exit cleanly' }

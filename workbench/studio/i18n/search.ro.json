@@ -146,5 +146,6 @@
   "search.proximityHelp": "Scrie cel puțin două cuvinte și alege o distanță între 0 și 100.",
   "search.fuzzyHelp": "Scrie un singur cuvânt de 3 până la 64 de caractere.",
   "search.readMore": "Deschide rezultatele căutării",
-  "search.tryWords": "Caută toate cuvintele în orice ordine"
+  "search.tryWords": "Caută toate cuvintele în orice ordine",
+  "search.breakdown": "Concordanță, cărți și criterii de căutare"
 }

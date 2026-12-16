@@ -61,6 +61,9 @@ def native_window(server,open_reader):
     try:window.mainloop()
     finally:native.uninstall()
 def main():
+    if sys.argv[1:] == ['--tts-session']:
+        from studio.piper_worker import serve
+        return serve()
     if '--tts-worker' in sys.argv:
         index=sys.argv.index('--tts-worker')
         if index+1>=len(sys.argv):return 2

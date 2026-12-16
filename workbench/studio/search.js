@@ -97,11 +97,25 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
   pager.append(previousResult,nextResult,pageNumber,previous,next);
   actions.append(saveSelected,exportSelected);
   pageTools.append(pager,actions);
+  const narrowLayout=window.matchMedia('(max-width:760px)');
+  const pageLinks=node('div',null,'studio-actions search-bottom-pages');
+  function layoutPages(){
+    if(narrowLayout.matches){
+      pageLinks.append(previous,next);
+      panel.body.append(pageLinks);
+    }else{
+      pager.append(previous,next);pageLinks.remove();
+    }
+  }
   const wrap=node('div',null,'search-control-row');
   wrap.append(more,saveActions);
   const title=text('h3','search.results','search-result-title');
   panel.body.append(top,warning,primary,checkGroups.chosen.group,wrap,tools,status,title,resultActions,
     transport,stats,pageTools,results);
+  layoutPages();
+  narrowLayout.addEventListener('change',()=>{
+    layoutPages();if(result)render(result,selectedIndex,false);
+  });
   panel.element.classList.add('search-workspace');
   const returnButton=button('search.back',restore);returnButton.id='reader-return-to-results';returnButton.hidden=true;
   function choices(f,entries,selected){
@@ -210,6 +224,7 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
     return value;
   }
   function updateSelection(){
+    actions.hidden=!selected.size;
     saveSelected.disabled=!onSave||!selected.size;
     exportSelected.disabled=!onExport||!selected.size||[...selected.values()].some(r=>!r.export_allowed);
   }
@@ -220,6 +235,7 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
     previousResult.disabled=!have||busy||selectedIndex<=0;nextResult.disabled=!have||busy||selectedIndex>=result.total-1;
     search.disabled=busy;cancel.disabled=!busy;cancel.hidden=!busy;
     playAll.disabled=busy||!have;title.hidden=resultActions.hidden=pageTools.hidden=!have;
+    pageLinks.hidden=!have||result.total<=result.limit;
     pageNumber.textContent=have?(selectedIndex+1)+' / '+result.total:'';
     returnButton.hidden=!result||panel.element.open;
     updateSelection();
@@ -235,6 +251,13 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
     }
     update();
   }
+  function revealResults(){
+    const body=panel.body;
+    // The pinned query and software keyboard change the usable area. Put the
+    // summary immediately below the real query height, including large fonts.
+    const inset=getComputedStyle(top).position==='sticky'?top.offsetHeight:0;
+    body.scrollTop+=status.getBoundingClientRect().top-body.getBoundingClientRect().top-inset-8;
+  }
   function render(value,index,scroll){
     result=value;
     say(t(key(value.total_exact?'count':'partialCount'),{total:value.total,query:snapshot.query}));
@@ -246,13 +269,19 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
       });
       coverage.summary.append(document.createTextNode(' '),allWords);
     }
-    stats.replaceChildren(coverage.title,coverage.summary,totals,report,coverage.scope);
+    if(narrowLayout.matches){
+      // Keep listening and the text together on a phone. Full statistics and
+      // the list of included books remain accessible in the named disclosure.
+      const information=section(c,'breakdown','breakdown');
+      information.append(coverage.summary,totals,report,coverage.scope);
+      stats.replaceChildren(coverage.title,information);
+    }else stats.replaceChildren(coverage.title,coverage.summary,totals,report,coverage.scope);
     if(!value.results.length)results.replaceChildren(text('p',key('noResults')));
     else results.replaceChildren(...value.results.map((r,i)=>resultCard(c,r,value.offset+i,{
       navigate,listen,selected,updateSelection,select,fail,say,save:onSave,export:onExport,annotate:onAnnotate
     })));
     select(index,false);update();
-    if(scroll&&panel.element.open)status.scrollIntoView({block:'start'});
+    if(scroll&&panel.element.open)revealResults();
   }
   async function page(index,scroll=true){
     if(!snapshot||active||index<0||result&&index>=result.total)return;
@@ -283,7 +312,7 @@ export function createAdvancedSearch(c,{reader,onSave,onExport,onCompare,onAnnot
     if(found&&track)history.record(draft).catch(()=>c.notify(t(key('historyFailed')),true));
     if(found&&panel.element.open){
       more.open=history.panel.open=index.open=examples.open=false;
-      if(found.results.length)status.scrollIntoView({block:'start'});else panel.body.scrollTop=0;
+      if(found.results.length)revealResults();else panel.body.scrollTop=0;
     }
   }
   async function navigate(row,action='verse'){

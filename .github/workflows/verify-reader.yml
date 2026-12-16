@@ -12,7 +12,7 @@ permissions:
 jobs:
   tests:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 55
     env:
       PYTHONUTF8: '1'
     steps:
@@ -39,25 +39,50 @@ jobs:
       - name: JavaScript tests
         shell: pwsh
         run: ./runtime/node.exe --test (Get-ChildItem 'tests/ui/*.mjs' | ForEach-Object { $_.FullName })
-      - name: Fetch the two pinned installer inputs
-        if: github.ref == 'refs/heads/release/v0.4.3' && hashFiles('releases/v0.4.3/installer.json') != ''
+      - name: Validate translations and installer protections
+        shell: pwsh
+        run: |
+          ./runtime/node.exe tests/i18n/translations.test.mjs
+          if ($LASTEXITCODE) { throw 'Translation verification failed' }
+          ./tests/installer-guards.ps1
+          ./tests/build-input-guards.ps1
+      - name: Fetch pinned public build inputs
+        if: github.ref == 'refs/heads/release/v0.4.3'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $pins = Get-Content -LiteralPath 'releases/v0.4.3/installer.json' -Raw | ConvertFrom-Json
-          if ($pins.asset_id -notmatch '^[1-9][0-9]+$') { throw 'Expected a numeric release asset ID' }
           gh release download v0.4.2-rc.1 --repo "$env:GITHUB_REPOSITORY" --pattern Free-Bible-Reader-0.3.5-windows-x64-setup.exe --output build/previous.exe
           if ($LASTEXITCODE) { throw 'Could not retrieve the previous release' }
-          gh api "repos/$env:GITHUB_REPOSITORY/releases/assets/$($pins.asset_id)" -H 'Accept: application/octet-stream' > build/candidate.exe
-          if ($LASTEXITCODE) { throw 'Release asset unavailable to read-only checks' }
-          if ((Get-FileHash build/candidate.exe).Hash -ne $pins.sha256) { throw 'Unexpected candidate' }
-      - name: Test production installer upgrade in a fresh Windows account
-        if: github.ref == 'refs/heads/release/v0.4.3' && hashFiles('releases/v0.4.3/installer.json') != ''
+          gh release download is-7_1_1 --repo jrsoftware/issrc --pattern innosetup-7.1.1-x64.exe --output build/compiler-setup.exe
+          if ($LASTEXITCODE) { throw 'Missing compiler' }
+          if ((Get-FileHash build/compiler-setup.exe).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Unexpected compiler installer' }
+      - name: Build the release binaries on the hosted Windows runner
+        if: github.ref == 'refs/heads/release/v0.4.3'
         shell: pwsh
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
+          python -m pip install --only-binary=:all: -r requirements-build.txt
+          if ($LASTEXITCODE) { throw 'Build dependencies missing' }
           npm ci --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE) { throw 'Browser harness missing' }
-          ./tools/verify_installer_upgrade.ps1
+          ./tools/build_hosted_windows.ps1
+      - name: Test production installer upgrade and personal data retention
+        if: github.ref == 'refs/heads/release/v0.4.3'
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./tools/verify_installer_upgrade.ps1
+      - name: Retain the checked binaries for release verification
+        if: github.ref == 'refs/heads/release/v0.4.3'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-windows-x64
+          path: |
+            dist/hosted/Free-Bible-Reader-0.4.3-windows-x64-setup.exe
+            dist/hosted/Free-Bible-Reader-0.4.3-windows-x64-portable.zip
+            dist/hosted/verified-binaries.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
