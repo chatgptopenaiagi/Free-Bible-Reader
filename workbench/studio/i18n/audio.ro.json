@@ -214,5 +214,7 @@
   "audio.unavailableCount": "Alte voci sau date lipsă {count}",
   "audio.error.SPEECH_WORKER_EXITED": "Vocea s-a oprit neașteptat. Închide aplicațiile pe care nu le folosești și apasă Reia pentru a încerca din nou.",
   "audio.error.SILENT_AUDIO_OUTPUT": "Vocea nu a produs sunet. Verifică sau repară vocea în Centrul vocilor.",
-  "audio.error.INVALID_AUDIO_OUTPUT": "Fișierul audio este incomplet. Verifică vocea și încearcă din nou."
+  "audio.error.INVALID_AUDIO_OUTPUT": "Fișierul audio este incomplet. Verifică vocea și încearcă din nou.",
+  "audio.discovering": "Se verifică vocile… Poți citi sau căuta acum.",
+  "audio.discoveryError": "Vocile nu s-au încărcat. Deschide Centrul vocilor pentru a încerca din nou."
 }

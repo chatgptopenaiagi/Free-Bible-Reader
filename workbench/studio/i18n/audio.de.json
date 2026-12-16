@@ -214,5 +214,7 @@
   "audio.unavailableCount": "Sonstige oder fehlende Daten {count}",
   "audio.error.SPEECH_WORKER_EXITED": "Die Stimme wurde unerwartet beendet. Schließen Sie nicht benötigte Apps und wählen Sie Fortsetzen, um die Stelle erneut zu hören.",
   "audio.error.SILENT_AUDIO_OUTPUT": "Die Stimme lieferte keinen Ton. Prüfen oder reparieren Sie sie im Stimmenzentrum.",
-  "audio.error.INVALID_AUDIO_OUTPUT": "Die Audiodatei war unvollständig. Prüfen Sie die Stimme und versuchen Sie es erneut."
+  "audio.error.INVALID_AUDIO_OUTPUT": "Die Audiodatei war unvollständig. Prüfen Sie die Stimme und versuchen Sie es erneut.",
+  "audio.discovering": "Stimmen werden geprüft… Du kannst schon lesen und suchen.",
+  "audio.discoveryError": "Stimmen konnten nicht geladen werden. Öffne das Stimmenzentrum für einen neuen Versuch."
 }

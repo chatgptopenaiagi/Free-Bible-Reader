@@ -34,7 +34,7 @@ export async function createStudio({reader,core,translator,layout,research}){
   search=createAdvancedSearch(common,{reader,getAudio:()=>audio,onAnnotate:(value,kind)=>personal.saveSelection(value,kind),onSave:value=>personal.saveCollection(normalized(value)),onExport:value=>exporter.open(normalized(value)),onCompare:tools.compare});
   const library=createLibrary(common,{reader,onImport:async()=>{held=null;await reader.refresh();renderLanguage();}});
   scriptureLibrary(common,reader,library,translator);
-  audio=await createAudioStudio(common,{reader,getSelection:currentSelection});
+  audio=await createAudioStudio(common,{reader,getSelection:currentSelection,platform:platform.platform});
   if(platform.platform==='android' && ['standard','complete'].includes(platform.variant))addAudiobooks(common,reader,currentSelection,audio);
   const settings=()=>document.getElementById('settings-open').click();
   const actions=node('nav',null,'fbr-primary');

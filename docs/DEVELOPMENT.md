@@ -18,7 +18,7 @@ For the applications, use the [installation guide](INSTALLATION.md). These instr
 
 ## Windows x64
 
-The release build used CPython 3.14.6 x64, project Node 26.12.1, PyInstaller 6.22.3 and Inno Setup 7.1.1. Reuse an existing compatible virtual environment or create an isolated one. Set `$python` to its interpreter and `$iscc` to the verified Inno compiler. These PowerShell examples start at the repository root.
+The hosted Windows release build used CPython 3.14.10 x64. The workstation checks used CPython 3.14.6 x64. Both builds used project Node 26.12.1, PyInstaller 6.22.3 and Inno Setup 7.1.1. The installer and portable ZIP come from the same hosted bundle. The workflow compares file hashes and runs a production upgrade from the previous release in a disposable Windows user account. Keep the production upgrade test on a hosted runner to avoid changing a personal installation. Reuse an existing compatible virtual environment or create an isolated one. Set `$python` to its interpreter and `$iscc` to the verified Inno compiler. These PowerShell examples start at the repository root.
 
 ```powershell
 python -m venv .build-venv

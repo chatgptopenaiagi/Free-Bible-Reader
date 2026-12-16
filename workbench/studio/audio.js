@@ -39,11 +39,11 @@ export function utteranceParts(text,code,sentenceGap,native){
   }
   return parts.filter(s=>s.trim());
 }
-export async function createAudioStudio(common,{reader,getSelection}){
+export async function createAudioStudio(common,{reader,getSelection,platform}){
   await common.namespace('audio');
   const {t,node,text,button,field,options,dialog,request,waitJob,notify}=common;
   const STORAGE='free-bible-reader.audio.v1';
-  let catalog={voices:[],providers:[]};
+  let catalog={platform,voices:[],providers:[]},catalogReady=false;
   const settings={...defaults,provider:null,voice:null,scope:'selection',byLanguage:{},listening:{},profiles:{},used:{},favorites:[]};
   try{
     const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');
@@ -161,7 +161,9 @@ export async function createAudioStudio(common,{reader,getSelection}){
     clearHighlight();if(item?.edition_id!=null&&editionId(reader.getCurrent())!==item.edition_id)return;if(item?.reference)for(const el of document.querySelectorAll('.scripture-verse'))if(el.dataset.reference===item.reference){el.classList.add('narrating');const box=el.getBoundingClientRect();if(box.top<80||box.bottom>innerHeight)el.scrollIntoView({block:'center',behavior:document.documentElement.dataset.uiReducedMotion==='true'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}}
   let producedBy=null;
   function nativeMedia(op,payload={}){
-    if(!globalThis.FBRNative?.invoke||!catalog.native_playback)return false;
+    // Start the system session from the foreground Play action even when
+    // Android is still enumerating engines. Stop remains available immediately.
+    if(!globalThis.FBRNative?.invoke||!isAndroid())return false;
     try{return JSON.parse(globalThis.FBRNative.invoke('media.'+op,JSON.stringify(payload))).status!=='ERROR';}
     catch{return false;}
   }
@@ -180,6 +182,7 @@ export async function createAudioStudio(common,{reader,getSelection}){
   function renderStatus(){
     status.textContent=state==='error'?errorText:t('audio.state.'+state,{reference:describe(currentItem)})+
       (producedBy?' · '+t('audio.producedBy',{engine:producedBy}):'');
+    if(state==='idle'&&!catalogReady)status.textContent=t(player.dataset.catalog==='unavailable'?'audio.discoveryError':'audio.discovering');
     previous.disabled=!plan||preparing;next.disabled=!plan||preparing;pausing.disabled=!plan||finished;
     stopping.disabled=!plan&&!activeJob;playing.setAttribute('aria-pressed',String(!!plan&&!paused&&!finished));
     const detail={state,paused,finished,message:status.textContent,preview:!!currentItem?.voice_preview,
@@ -246,13 +249,29 @@ export async function createAudioStudio(common,{reader,getSelection}){
   }
   async function refreshVoices(refresh=false){
     if(refreshPromise)return refreshPromise;
+    if(!catalogReady){player.dataset.catalog='loading';renderStatus();}
     center.setRefreshing(true);
-    const pending=(async()=>{catalog=await request('voices'+(refresh?'?refresh=true':''));
-    const previousVoice=settings.voice;ensureLanguageVoice();
-    if(previousVoice&&!catalog.voices.some(v=>v.id===previousVoice&&v.installed&&v.runtime_available!==false)&&settings.voice)notify(t('audio.savedVoiceUnavailable'));
-    renderSelectors();return catalog;})();
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),90000);
+    const pending=(async()=>{
+      const incoming=await request('voices'+(refresh?'?refresh=true':''),undefined,controller.signal);
+      if(!Array.isArray(incoming?.providers)||!Array.isArray(incoming?.voices))throw Error(t('audio.discoveryError'));
+      catalog=incoming;
+      const previousVoice=settings.voice;ensureLanguageVoice();
+      if(previousVoice&&!catalog.voices.some(v=>v.id===previousVoice&&v.installed&&v.runtime_available!==false)&&settings.voice)notify(t('audio.savedVoiceUnavailable'));
+      renderSelectors();catalogReady=true;player.dataset.catalog='ready';
+      return catalog;
+    })();
     refreshPromise=pending;
-    try{return await pending;}finally{if(refreshPromise===pending)refreshPromise=null;center.setRefreshing(false);}
+    try{return await pending;}
+    catch(error){
+      if(!catalogReady)player.dataset.catalog='unavailable';
+      throw error;
+    }finally{
+      clearTimeout(timer);
+      if(refreshPromise===pending)refreshPromise=null;
+      center.setRefreshing(false);renderStatus();
+    }
   }
   function cancelJob(){if(activeJob)request('job/cancel',{id:activeJob}).catch(()=>{});}
   let nativeStop=Promise.resolve(),advanceTimer=null;
@@ -341,9 +360,11 @@ export async function createAudioStudio(common,{reader,getSelection}){
       if(token!==epoch||!plan)return;
       let jobId=null;
       try{
-        if(refreshPromise)await refreshPromise;
+        const initializing=!catalogReady;
+        if(initializing||refreshPromise)await refreshVoices();
         await nativeStop;
         if(token!==epoch||!plan)return;
+        if(initializing)setSleep();
         await ensureUnits(token);if(token!==epoch||!plan)return;
         const item=plan.results?plan.item:plan.units[plan.unitIndex];
         if(typeof item?.text!=='string'||!item.text.trim())throw Error(t('audio.noText'));
@@ -457,13 +478,14 @@ export async function createAudioStudio(common,{reader,getSelection}){
   speechMode.input.addEventListener('change',()=>{stop();settings.speechMode=speechMode.input.value;ensureLanguageVoice();renderSelectors();center.render();});
   systemEngine.input.addEventListener('change',async()=>{stop();settings.systemEnginePackage=systemEngine.input.value;save();if(settings.systemEnginePackage)await request('speech/engine',{engine_package:settings.systemEnginePackage});await refreshVoices(true);});
   document.addEventListener('reader:chapter',()=>{
-    if(!catalog.voices.length)return;
     const current=reader.getCurrent();
-    const edition=plan?.edition??currentItem?.edition_id;
-    const book=plan?.book??currentItem?.book;
-    const chapter=plan?.chapters?.[plan.chapterIndex]??currentItem?.chapter;
+    const source=currentItem||plan?.units?.[plan.unitIndex];
+    const edition=plan?.edition??source?.edition_id;
+    const book=plan?.book??source?.book;
+    const chapter=plan?.chapters?.[plan.chapterIndex]??source?.chapter;
     if(plan&&!plan.results&&((edition&&edition!==editionId(current))||(book&&book!==current?.book)||
       (chapter!=null&&String(chapter)!==String(current?.chapter))))stop();
+    if(!catalogReady)return;
     ensureLanguageVoice();renderSelectors();
     if(state==='playing'&&!waitingForNext)highlight(currentItem);
   });
@@ -478,6 +500,7 @@ export async function createAudioStudio(common,{reader,getSelection}){
     speedField.input.value=settings.speed;volumeField.input.value=settings.volume;speedValue.textContent=settings.speed.toFixed(2)+'×';volumeValue.textContent=Math.round(settings.volume*100)+'%';showScope();
   }
   async function openPlayback(){
+    if(!catalogReady)await refreshVoices();
     const saved=settings.listening[editionId(reader.getCurrent())];
     resumeReading.hidden=!saved;
     if(saved)resumeReading.textContent=t('audio.resumeListening')+' · '+[saved.book,saved.chapter,saved.verse].join('.');
@@ -528,7 +551,10 @@ export async function createAudioStudio(common,{reader,getSelection}){
   });
   document.addEventListener('fbr-low-memory',()=>{if(!plan||paused)stop();});
   window.addEventListener('pagehide',stop);
-  renderScopes();renderStatus();await refreshVoices();
+  renderScopes();renderSelectors();renderStatus();
+  // Reading and local search must remain independent of model hashing, the OS
+  // speech service and its initialization time. Playback joins the same request.
+  void refreshVoices().catch(()=>{ /* The player shows a localized retry hint. */ });
   return{openVoices,openPlayback,play,playResults,pause,resume,stop,refreshVoices,next:()=>move(1),previous:()=>move(-1),getState:()=>({state,results:!!plan?.results,index:plan?.unitIndex,finished,provider:settings.provider,voice:settings.voice,speechMode:settings.speechMode,systemEnginePackage:settings.systemEnginePackage,producedBy,speed:settings.speed,volume:settings.volume,paused,generating,activeJob,reference:currentItem?.reference||null,scope:settings.scope}),destroy(){stop();player.remove();center.destroy();playback.element.remove();}};
 }
 export default createAudioStudio;
