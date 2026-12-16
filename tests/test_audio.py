@@ -28,11 +28,14 @@ class AudioTests(unittest.TestCase):
         for value in ['../outside','C:\\outside','not-a-registered-voice','ro_RO-mihai-medium/extra']:
             with self.subTest(value=value),self.assertRaises(audio.AudioError):audio.remove_voice(value)
     def test_pinned_manifest_sources_and_model_hashes(self):
-        value=audio._manifest();self.assertEqual(len(value['voices']),3)
+        value=audio._manifest()
+        self.assertEqual(len(value['voices']),18)
+        self.assertTrue({'ro_RO-mihai-medium','ro_RO-raluca-high','en_US-joe-medium','de_DE-thorsten-medium'}.issubset({v['id'] for v in value['voices']}))
         for voice in value['voices']:
-            self.assertEqual(len(voice['files']),3)
+            self.assertIn(len(voice['files']),(2,3))
+            self.assertIn(voice['repository'],['https://huggingface.co/'+repo for repo in ('rhasspy/piper-voices','eduardem/piper-tts-romanian','eduardem/piper-liana-romanian')])
             for item in voice['files']:
-                self.assertTrue(item['url'].startswith('https://huggingface.co/rhasspy/piper-voices/resolve/'+voice['commit']+'/'))
+                self.assertTrue(item['url'].startswith(voice['repository']+'/resolve/'+voice['commit']+'/'))
                 self.assertRegex(item['sha256'],r'^[a-f0-9]{64}$');self.assertGreater(item['bytes'],0)
     def test_remove_preserves_unrelated_files_and_neighbor(self):
         voice=audio._voice('ro_RO-mihai-medium');folder=audio._voice_path(voice['id']);folder.mkdir()
@@ -74,7 +77,7 @@ class AudioTests(unittest.TestCase):
             result.headers = {'Content-Range':f'bytes {start}-{len(payload)-1}/{len(payload)}'}
             return result
         pause = threading.Event()
-        with mock.patch.object(audio,'_voice',return_value=voice), mock.patch.object(audio.urllib.request,'urlopen',side_effect=respond):
+        with mock.patch.object(audio,'_voice',return_value=voice), mock.patch.object(audio,'_probe',return_value='mock runtime'), mock.patch.object(audio.urllib.request,'urlopen',side_effect=respond):
             with self.assertRaises(audio.AudioError) as error:
                 audio.install_voice('test',progress=lambda step: pause.set(),cancellation=pause)
             self.assertEqual(error.exception.code,'CANCELLED')

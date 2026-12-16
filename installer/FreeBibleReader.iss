@@ -1,9 +1,9 @@
-#define MyAppVersion "0.3.5"
+#define MyAppVersion "0.4.3"
 #ifndef FBR_BUILD_ROOT
-  #define FBR_BUILD_ROOT "..\dist\0.3.5\FreeBibleReader"
+  #define FBR_BUILD_ROOT "..\dist\0.4.3\FreeBibleReader"
 #endif
 #ifndef FBR_OUTPUT_DIR
-  #define FBR_OUTPUT_DIR "..\dist\0.3.5"
+  #define FBR_OUTPUT_DIR "..\dist\0.4.3"
 #endif
 [Setup]
 #ifdef FBR_TEST_INSTALL
@@ -53,6 +53,7 @@ LicenseFile=..\LICENSE
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "romanian"; MessagesFile: "Romanian.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 #ifndef FBR_TEST_INSTALL

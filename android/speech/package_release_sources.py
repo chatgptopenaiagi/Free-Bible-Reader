@@ -1,13 +1,13 @@
-"""Package the Android speech inputs and rebuild recipe beside the RC APK."""
+"""Package the Android speech inputs and rebuild recipe beside the Android APKs."""
 import argparse
 import io
 import json
 from pathlib import Path, PurePosixPath
 import zipfile
 
-from build_release_native import BASE_PREFIX, BASE_SHA, ROOT, SPEECH_SRC, SUPPORT, sha, upstream_file
+from build_release_native import BASE_PREFIX, BASE_SHA, RC_PREFIX, RC_SHA, ROOT, SPEECH_SRC, SUPPORT, sha, upstream_file
 
-NAME = "Free-Bible-Reader-0.4.2-rc.1-android-speech-sources.zip"
+NAME = "Free-Bible-Reader-0.4.3-android-speech-sources.zip"
 ORT_DIRS = {"cmake", "onnxruntime", "include", "tools", "java"}
 ORT_ROOT = {"LICENSE", "ThirdPartyNotices.txt", "README.md", "VERSION_NUMBER", "build.sh", "build.bat",
             ".gitmodules", "requirements.txt", "setup.py", "pyproject.toml"}
@@ -27,22 +27,33 @@ def ort_file(path):
 
 
 def package(base, output):
-    if sha(base) != BASE_SHA:
+    fingerprint = sha(base)
+    prefix = {BASE_SHA: BASE_PREFIX, RC_SHA: RC_PREFIX}.get(fingerprint)
+    if not prefix:
         raise ValueError("Unexpected upstream source archive fingerprint")
     output.mkdir(parents=True, exist_ok=True)
     artifact = output / NAME
-    with zipfile.ZipFile(base) as archive, zipfile.ZipFile(artifact, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as result:
+    with zipfile.ZipFile(base) as archive, zipfile.ZipFile(artifact, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as result:
         for info in archive.infolist():
-            if info.is_dir() or not info.filename.startswith(BASE_PREFIX):
+            if info.is_dir() or not info.filename.startswith(prefix):
                 continue
-            name = info.filename[len(BASE_PREFIX):]
+            name = info.filename[len(prefix):]
             if upstream_file(name):
                 result.writestr("build-support/android-speech/piper-kotlin/" + name, archive.read(info))
-        with zipfile.ZipFile(io.BytesIO(archive.read("upstream/onnxruntime-v1.22.0-source.zip"))) as ort:
-            for info in ort.infolist():
-                path = PurePosixPath(*PurePosixPath(info.filename).parts[1:])
-                if not info.is_dir() and path.parts and ort_file(path):
-                    result.writestr("upstream/onnxruntime-1.22.0/" + str(path), ort.read(info))
+        ort_root = 'upstream/onnxruntime-1.22.0/'
+        if fingerprint == RC_SHA:
+            for info in archive.infolist():
+                if info.is_dir() or not info.filename.startswith(ort_root):
+                    continue
+                path = PurePosixPath(info.filename[len(ort_root):])
+                if path.parts and ort_file(path):
+                    result.writestr(ort_root + str(path), archive.read(info))
+        else:
+            with zipfile.ZipFile(io.BytesIO(archive.read("upstream/onnxruntime-v1.22.0-source.zip"))) as ort:
+                for info in ort.infolist():
+                    path = PurePosixPath(*PurePosixPath(info.filename).parts[1:])
+                    if not info.is_dir() and path.parts and ort_file(path):
+                        result.writestr(ort_root + str(path), ort.read(info))
         files = [ROOT / "LICENSE", ROOT / "docs/ANDROID-BUILD.md", ROOT / "tools/stage_android_piper.py",
                  ROOT / "tools/stage_android_assets.py", SPEECH_SRC / "build_release_native.py",
                  SPEECH_SRC / "package_release_sources.py", SPEECH_SRC / "source-origins.json",

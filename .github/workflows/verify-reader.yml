@@ -1,0 +1,41 @@
+name: Verify the rights-cleared reader
+
+on:
+  push:
+    branches:
+      - release/v0.4.3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Restore pinned dependencies and reader databases
+        shell: pwsh
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-studio.txt
+          if ($LASTEXITCODE) { throw 'Dependency installation failed' }
+          python -m pip install "pypdf>=6,<7"
+          if ($LASTEXITCODE) { throw 'Document verification package failed' }
+          ./tools/prepare_build_inputs.ps1 -Mode Restore -Python (Get-Command python).Source
+          if ($LASTEXITCODE) { throw 'Pinned inputs did not verify' }
+          python tools/restore_android_packs.py
+          if ($LASTEXITCODE) { throw 'Could not restore the 18 edition packs' }
+          python tools/verify_distribution.py --output build/public-inputs.json
+      - name: Python tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: JavaScript tests
+        shell: pwsh
+        run: ./runtime/node.exe --test (Get-ChildItem 'tests/ui/*.mjs' | ForEach-Object { $_.FullName })

@@ -31,16 +31,18 @@ def submit(kind, operation):
         _jobs[ident] = job
         # Retain a bounded recent history, not source text or a permanent daemon.
         old = sorted((v for v in _jobs.values() if v['state'] not in {'QUEUED','RUNNING'}), key=lambda v:v['created_at'])
-        for entry in old[:-100]:
+        # Large concordances can contain thousands of chapter counters.
+        for entry in old[:-100] + [v for v in old if v['kind']=='search'][:-8]:
             _jobs.pop(entry['id'], None)
     def progress(**changes):
         with _lock:
             job['progress'].update(public(changes))
     def run():
         with _lock:
-            job['state'] = 'CANCELLED' if event.is_set() else 'RUNNING'
-        if event.is_set():
-            return
+            if event.is_set():
+                job.update(state='CANCELLED', finished_at=time.time())
+                return
+            job['state'] = 'RUNNING'
         try:
             result = operation(event, progress)
             with _lock:

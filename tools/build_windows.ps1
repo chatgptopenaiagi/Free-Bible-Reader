@@ -19,7 +19,7 @@ $DistPrefix=[IO.Path]::GetFullPath((Join-Path $ProductRoot 'dist'))+[IO.Path]::D
 if(!$ArtifactDirectory.StartsWith($DistPrefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Versioned artifact directory must remain under this project dist directory'}
 if(!$RunId){$RunId='build-'+$Version.Replace('.','-')+'-'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,6)}
 if($RunId -notmatch '^[a-zA-Z0-9_-]{1,100}$'){throw 'Invalid run ID'}
-$Evidence=Join-Path $ProductRoot ('reports\MISSION-FBR-004\evidence\'+$RunId)
+$Evidence=Join-Path $ProductRoot ('reports\MISSION-FBR-007\evidence\'+$RunId)
 if(Test-Path -LiteralPath $Evidence){throw 'Create-only build run already exists; choose another RunId'}
 New-Item -ItemType Directory -Path $Evidence | Out-Null
 function Write-NewJson([string]$Path,$Value){if(Test-Path -LiteralPath $Path){throw "Evidence already exists: $Path"};$Value | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $Path -Encoding utf8}
@@ -74,7 +74,7 @@ function Get-PyInstallerArguments([string]$ProjectRoot,[string]$OutputPath,[stri
         $ArgsList+='--add-data'
         $ArgsList+=($Source+';'+$Mapping.Value)
     }
-    $ArgsList+=@('--exclude-module','tools.build_scripture_library','--hidden-import','engines.visual.engine','--hidden-import','engines.visual.layout','--hidden-import','engines.aggregate.engine','--hidden-import','engines.phrase.engine','--hidden-import','studio.piper_worker','--collect-all','piper','--collect-all','onnxruntime','--collect-all','numpy','--collect-all','docx','--collect-all','reportlab',(Join-Path $ProjectRoot 'app.py'))
+    $ArgsList+=@('--exclude-module','tools.build_scripture_library','--hidden-import','engines.visual.engine','--hidden-import','engines.visual.layout','--hidden-import','engines.aggregate.engine','--hidden-import','engines.phrase.engine','--hidden-import','studio.piper_worker','--copy-metadata','piper-tts','--collect-all','piper','--collect-all','onnxruntime','--collect-all','numpy','--collect-all','docx','--collect-all','reportlab',(Join-Path $ProjectRoot 'app.py'))
     return $ArgsList
 }
 

@@ -65,6 +65,7 @@ def main():
         result = services.catalog()
         editions = {e["id"]: e for e in result["editions"]}
         assert {"web", "bsb", "ronbl"} <= set(editions) and "kjv" not in editions
+        assert len(editions) == 21
         assert editions["ronbl"]["metadata"]["coverage"] == "New Testament only"
         assert len(services.catalog("ronbl")["books"]) == 27
         return [{"id": e["id"], "name": e["name"], "language": e["language"]} for e in editions.values()]
@@ -128,7 +129,7 @@ def main():
         metadata = {"name": "Clearly labeled synthetic import fixture", "language": "ro", "source_edition_id": "fixture-only", "source": "Software verification fixture, not biblical text"}
         preview = services.import_database(source, mapping, metadata)
         assert preview["status"] == "PREVIEW_ONLY"
-        assert len(services.catalog()["editions"]) == 4
+        assert len(services.catalog()["editions"]) == 21
         job = services.import_database(source, mapping, metadata, confirmed=True, batch_size=1)
         assert job["status"] == "COMPLETE" and job["inserted"] == 2
         native = services.chapter(job["edition_id"], "FixtureBook", "0")["records"][0]
@@ -204,9 +205,9 @@ def main():
             answer = services.validate_database(asset_root() / item["path"])
             assert answer["status"] == "PASS" and answer["sha256"] == item["sha256"]
             results.append({"path": item["path"], "bytes": answer["bytes"], "sha256": answer["sha256"], "integrity": answer["integrity"], "foreign_key_violations": len(answer["foreign_key_violations"]), "source_hash_matches": True})
-        assert len(results) == 6
+        assert len(results) == 24
         return results
-    check("all_six_public_database_integrity_and_preservation", integrity)
+    check("all_public_database_integrity_and_preservation", integrity)
     evidence["passed"] = sum(c["status"] == "PASS" for c in evidence["checks"])
     evidence["failed"] = sum(c["status"] == "FAIL" for c in evidence["checks"])
     output.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -12,7 +12,11 @@ const voices=[
  {provider:'piper',id:'mihai',name:'Mihai',language:'ro-RO',installed:true},
  {provider:'piper',id:'joe',name:'Joe',language:'en-US',installed:false},
 ];
-test('Explicit stored and installed voice is retained',()=>assert.equal(chooseDefaultVoice(voices,'eng',{provider:'espeak-ng',voice:'ro'}).id,'ro'));
+test('Explicit stored and installed voice in the source language is retained',()=>{
+ assert.equal(chooseDefaultVoice(voices,'ron',{provider:'espeak-ng',voice:'ro'}).id,'ro');
+ assert.equal(chooseDefaultVoice(voices,'eng',{provider:'espeak-ng',voice:'ro'}).id,'desktop-david');
+ assert.equal(chooseDefaultVoice(voices,'he',{provider:'espeak-ng',voice:'ro'}),null);
+});
 test('Fresh English uses verified SAPI David before Media or arbitrary eSpeak dialect',()=>assert.equal(chooseDefaultVoice(voices,'eng').id,'desktop-david'));
 test('Unavailable stored voice falls back to actual available SAPI David',()=>assert.equal(chooseDefaultVoice(voices,'en',{provider:'piper',voice:'joe'}).id,'desktop-david'));
 test('Installed Romanian Piper is preferred for source ron',()=>assert.equal(chooseDefaultVoice(voices,'ron').id,'mihai'));

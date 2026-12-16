@@ -38,6 +38,8 @@ def expected_databases(platform):
         return research
     if platform == "windows":
         return {"FreeBibleReader/_internal/" + p: h for p, h in (reader | research).items()}
+    if platform == "wheel":
+        return {"free_bible_reader/assets/" + p: h for p, h in (reader | research).items()}
     reader["data/xref_reference.sqlite"] = research["data/xref_reference.sqlite"]
     return {"assets/fbr/" + p: h for p, h in reader.items()}
 
@@ -118,12 +120,12 @@ def verify_editions():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for kind in ("windows", "android", "research"):
+    for kind in ("windows", "android", "research", "wheel"):
         parser.add_argument("--" + kind, type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     report = {"editions": verify_editions(), "packages": {}}
-    for kind in ("windows", "android", "research"):
+    for kind in ("windows", "android", "research", "wheel"):
         archive = getattr(args, kind)
         if archive:
             report["packages"][kind] = inspect_archive(archive, kind)

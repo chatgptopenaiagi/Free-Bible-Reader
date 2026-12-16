@@ -17,6 +17,14 @@ import java.lang.reflect.*;
 /** Narrow native contract; potentially blocking file dialogs always wait off the UI thread. */
 public final class PlatformAdapter {
     private static MainActivity activity;
+    static void transport(String action){
+        MainActivity owner=activity;
+        if(owner==null)return;
+        owner.runOnUiThread(()->{
+            if(!owner.isDestroyed() && owner.getReaderWebView()!=null)
+                owner.getReaderWebView().evaluateJavascript("document.dispatchEvent(new CustomEvent('fbr-transport',{detail:"+JSONObject.quote(action)+"}))",null);
+        });
+    }
     private static Object neural;
     private static final Object pickerLock=new Object();
     private static final Object speechLock=new Object();
@@ -33,6 +41,9 @@ public final class PlatformAdapter {
                 case "picker.save" -> save(payload);
                 case "share" -> share(payload);
                 case "settings.voices","android-voices" -> voiceSettings();
+                case "media.begin" -> {PlaybackService.begin(activity,payload);yield new JSONObject();}
+                case "media.end" -> {PlaybackService.end(activity);yield new JSONObject();}
+                case "media.update" -> {PlaybackService.update(payload.optBoolean("playing"),payload.optString("reference",""));yield new JSONObject();}
                 case "speech.catalog" -> catalog(payload);
                 case "speech.engine.select" -> AndroidSpeechEngines.select(payload);
                 case "playback.start","playback.pause","playback.resume","playback.stop","playback.status","playback.volume" -> NativeAudioPlayer.invoke(operation,payload);
@@ -58,7 +69,7 @@ public final class PlatformAdapter {
             File folder=new File(activity.getFilesDir(),"studio/staging");folder.mkdirs();String filename="import-"+UUID.randomUUID()+".db";
             try(android.database.Cursor c=activity.getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())filename=c.getString(0);}
             filename=new File(filename).getName();File target=new File(folder,UUID.randomUUID()+"-"+filename);
-            try(InputStream in=activity.getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(target)){copyBounded(in,out,12L*1024*1024*1024);}
+            try(InputStream in=activity.getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(target)){copyBounded(in,out,p.optBoolean("voice",false)?256L*1024*1024:12L*1024*1024*1024);}catch(Exception e){target.delete();throw e;}
             return new JSONObject().put("cancelled",false).put("path",target.toString()).put("filename",filename).put("source_uri",uri.toString());
         }
     }
@@ -75,12 +86,6 @@ public final class PlatformAdapter {
             try(InputStream in=new FileInputStream(source);OutputStream out=activity.getContentResolver().openOutputStream(uri,"w")){copyBounded(in,out,source.length());}
             Intent send=new Intent(Intent.ACTION_SEND).setType(p.optString("mime","application/octet-stream")).putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);activity.runOnUiThread(()->activity.startActivity(Intent.createChooser(send,"Share document")));
             return new JSONObject().put("cancelled",false).put("shared",true);}
-    }
-    static Uri pickVoicePack() throws Exception {
-        synchronized(pickerLock){
-            Pending result=launch(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE));
-            return result.result==Activity.RESULT_OK && result.data!=null ? result.data.getData() : null;
-        }
     }
     private static Pending launch(Intent intent)throws Exception {Pending result=new Pending();final int id; synchronized(pending){id=++requestCounter;pending.put(id,result);}activity.runOnUiThread(()->{try{activity.startActivityForResult(intent,id);}catch(Exception e){result.result=Activity.RESULT_CANCELED;result.latch.countDown();}});if(!result.latch.await(5,TimeUnit.MINUTES)){pending.remove(id);throw new IOException("Document picker timed out");}pending.remove(id);return result;}
     public static void activityResult(int id,int result,Intent data){Pending waiting=pending.get(id);if(waiting!=null){waiting.result=result;waiting.data=data;waiting.latch.countDown();}}

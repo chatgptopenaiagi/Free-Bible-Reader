@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.AssetManager;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.net.Uri;
 import android.util.AtomicFile;
 import com.freebiblereader.speech.SpeechBridge;
 import org.json.*;
@@ -32,7 +31,13 @@ final class Narration {
     Narration(Context c)throws Exception {
         ctx=c;root=c.getFilesDir();
         JSONArray list=new JSONArray(readAsset("piper.json"));
-        for(int i=0;i<list.length();i++){JSONObject v=list.getJSONObject(i);records.put(v.getString("id"),v);}
+        for(int i=0;i<list.length();i++){
+            JSONObject v=list.getJSONObject(i);
+            String id=v.getString("id");
+            records.put(id,v);
+            File target=voiceDir(id),old=new File(target+".previous");
+            if(!target.exists() && old.isDirectory())old.renameTo(target);
+        }
         bundled.addAll(Arrays.asList(c.getAssets().list("voices")));
         db=c.openOrCreateDatabase("narration",0,null);
         db.execSQL("create table if not exists jobs(id integer primary key,voice text,speed real,state text,pos integer default 0,n integer default 0,error text default '')");
@@ -56,12 +61,22 @@ final class Narration {
         File file = voiceFile(id, kind);
         JSONObject record = records.getJSONObject(id).getJSONObject(kind);
         String signature = file.length() + "/" + file.lastModified();
-        if (!file.isFile() || file.length() != record.getLong("bytes")) return false;
+        if (!file.isFile()) return false;
         if (!recheck && signature.equals(verifiedFiles.get(file))) return true;
-        boolean valid = sha(file).equals(record.getString("sha256"));
+        boolean valid = matches(file, record);
         if (valid) verifiedFiles.put(file, signature);
         else verifiedFiles.remove(file);
         return valid;
+    }
+    static boolean matches(File file, JSONObject record) throws Exception {
+        if (!file.isFile()) return false;
+        if(file.length()==record.getLong("bytes") && sha(file).equals(record.getString("sha256")))return true;
+        JSONArray alternates=record.optJSONArray("compatible");
+        if(alternates!=null)for(int i=0;i<alternates.length();i++){
+            JSONObject other=alternates.getJSONObject(i);
+            if(file.length()==other.getLong("bytes") && sha(file).equals(other.getString("sha256")))return true;
+        }
+        return false;
     }
     synchronized boolean installed(String id) throws Exception {
         return !new File(voiceDir(id), "disabled").exists()
@@ -75,18 +90,32 @@ final class Narration {
         }catch(Exception e){tmp.delete();throw e;}
         try{if(!sha(tmp).equals(meta.getString("sha256")))throw new IOException("Voice fingerprint mismatch");java.nio.file.Files.move(tmp.toPath(),dest.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}finally{tmp.delete();}
     }
-    void importPack(String id,Uri uri)throws Exception{
-        String[] kinds={"model","config"};Set<String> matches=new HashSet<>();
-        try(ZipInputStream zip=new ZipInputStream(ctx.getContentResolver().openInputStream(uri))){
-            ZipEntry z;
-            while((z=zip.getNextEntry())!=null){for(String k:kinds){File f=voiceFile(id,k);String n=f.getName();
-                if(z.getName().equals(n)||z.getName().equals("models/"+n)||z.getName().equals("voices/"+id+"/"+n)){
-                    verified(new FilterInputStream(zip){public void close(){}},f,records.getJSONObject(id).getJSONObject(k));matches.add(k);
-                }
-            }}
+    synchronized void activate(String id, File stage) throws Exception {
+        if(busy)throw new IOException("AUDIO_BUSY");
+        File target=voiceDir(id),old=new File(target+".previous");
+        target.getParentFile().mkdirs();
+        Set<String> owned=new HashSet<>(Arrays.asList("disabled"));
+        for(String kind:new String[]{"model","config"}){
+            String name=voiceFile(id,kind).getName();
+            owned.add(name);
+            owned.add(name+".part");
         }
-        if(matches.size()!=2)throw new IOException("Select the matching model and configuration ZIP");
-        new File(voiceDir(id),"disabled").delete();
+        if(target.exists()){
+            File[] files=target.listFiles();
+            if(files==null)throw new IOException("UNSAFE_VOICE_PATH");
+            for(File f:files)if(!owned.contains(f.getName())||!f.isFile())throw new IOException("UNEXPECTED_VOICE_FILES");
+            if(old.exists()||!target.renameTo(old))throw new IOException("VOICE_RECOVERY_PENDING");
+        }
+        if(!stage.renameTo(target)){
+            if(old.isDirectory())old.renameTo(target);
+            throw new IOException("VOICE_INSTALL_FAILED");
+        }
+        prepared.remove(id);
+        verifiedFiles.clear();
+        if(old.isDirectory()){
+            for(String name:owned)new File(old,name).delete();
+            old.delete();
+        }
     }
     synchronized void remove(String id)throws Exception{prepared.remove(id);File dir=voiceDir(id);dir.mkdirs();new File(dir,"disabled").createNewFile();for(String k:new String[]{"model","config"})voiceFile(id,k).delete();}
     synchronized void prepare(String id)throws Exception{
@@ -94,12 +123,15 @@ final class Narration {
         if(prepared.contains(id))return;
         for(String k:new String[]{"model","config"}){
             File dest=voiceFile(id,k);JSONObject meta=records.getJSONObject(id).getJSONObject(k);
-            if(dest.isFile()&&sha(dest).equals(meta.getString("sha256")))continue;
+            if(matches(dest,meta))continue;
             verified(ctx.getAssets().open("voices/"+id+"/"+dest.getName()),dest,meta);
         }
-        File marker=new File(root,"phonemes-0.4.2.ready");
-        if(!marker.exists()){unpackAssets("espeak-ng-data");marker.createNewFile();}
+        preparePhonemes();
         prepared.add(id);
+    }
+    synchronized void preparePhonemes()throws Exception{
+        File marker=new File(root,"phonemes-0.4.3.ready");
+        if(!marker.exists()){unpackAssets("espeak-ng-data");marker.createNewFile();}
     }
     final Set<String> prepared = new HashSet<>();
     void unpackAssets(String path)throws Exception{

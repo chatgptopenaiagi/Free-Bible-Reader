@@ -37,16 +37,22 @@ def stage(cmake, generator):
         row = {"id": voice["id"], "name": voice["name"], "quality": voice["quality"],
                "license": voice["license"], "model_card": voice["license_url"], "sample_rate": voice["sample_rate"],
                "language": {"code": language.replace("-", "_"), "family": language.split("-")[0]}}
+        for key in ('repository', 'commit', 'piper_version', 'speaker', 'gender', 'attribution',
+                    'noncommercial', 'terms_url', 'architecture'):
+            if key in voice:
+                row[key] = voice[key]
         for field, suffix in (("model", ".onnx"), ("config", ".onnx.json")):
             item = next(item for item in voice["files"] if item["name"].endswith(suffix))
             row[field] = {"path": item["name"], **{key: item[key] for key in ("bytes", "sha256", "url")}}
+            if 'compatible' in item:
+                row[field]['compatible'] = item['compatible']
         rows.append(row)
     for name in ("phondata", "phontab", "phonindex", "intonations", "en_dict", "ro_dict", "de_dict"):
         if not (data / name).is_file():
             raise ValueError("Missing compiled eSpeak input " + name)
     # eSpeak needs its phoneme tables, dictionary and language definition. Omit
     # extra dictionaries and voice variants for languages outside the catalogue.
-    families = {row["language"]["family"] for row in rows}
+    families = {row["language"]["family"] for row in rows} | {'el', 'grc', 'la', 'he'}
     names = {"phondata", "phontab", "phonindex", "intonations"} | {lang + "_dict" for lang in families}
     files = {path.relative_to(data): path for path in data.rglob("*")
              if path.is_file() and (path.name in names or path.relative_to(data).parts[0] == "lang")}

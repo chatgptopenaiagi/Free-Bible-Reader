@@ -16,8 +16,10 @@ import math
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -25,7 +27,8 @@ import urllib.request
 import uuid
 import wave
 from .paths import data_root, public_root
-from . import pack_transfer
+from . import pack_transfer, voice_models
+from free_bible_reader.android_voice_policy import canonical_language
 
 MAX_TEXT = 25000
 MAX_WAV_BYTES = 180 * 1024 * 1024
@@ -74,10 +77,7 @@ def _folder(name):
     return target
 
 def _manifest():
-    value = json.loads((public_root() / 'studio/voice_manifest.json').read_text(encoding='utf-8'))
-    if value.get('schema_version') != 1 or value.get('provider') != 'piper':
-        raise AudioError('INVALID_VOICE_MANIFEST')
-    return value
+    return voice_models.manifest()
 
 def _voice(voice_id):
     if not isinstance(voice_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', voice_id):
@@ -93,6 +93,14 @@ def _voice_path(voice_id):
         raise AudioError('UNSAFE_VOICE_PATH')
     return target
 
+def _recover_voice(voice_id):
+    """Run only with the per-voice writer lock, never between the two activation renames."""
+    target = _voice_path(voice_id)
+    backup = target.with_name(voice_id+'.previous')
+    if not target.exists() and backup.is_dir() and not backup.is_symlink() and not getattr(backup,'is_junction',lambda:False)():
+        if (backup/'installation.json').is_file():
+            backup.rename(target)
+
 @functools.lru_cache(maxsize=256)
 def _file_fingerprint(path, size, modified, inode):
     return _sha(path)
@@ -101,10 +109,10 @@ def _verified_file(path, item, full_hash=False):
     if path.is_symlink() or not path.is_file():
         return False
     stat = path.stat()
-    if stat.st_size != item['bytes']:
+    if stat.st_size not in [f['bytes'] for f in (item, *item.get('compatible', []))]:
         return False
     actual = _sha(path) if full_hash else _file_fingerprint(path, stat.st_size, stat.st_mtime_ns, stat.st_ino)
-    return actual == item['sha256']
+    return voice_models.matches(item, stat.st_size, actual)
 
 def _staging(voice):
     stage = _folder('voice-downloads') / voice['id']
@@ -117,21 +125,25 @@ def _staged_bytes(voice):
     return sum(min(path.stat().st_size, item['bytes']) for item in voice['files']
                if (path := stage / item['name']).is_file() and not path.is_symlink())
 
-def _verify_voice(voice, full_hash=False):
+def _verified_receipt(voice, full_hash=False):
     folder = _voice_path(voice['id'])
-    if not folder.is_dir() or not (folder / 'installation.json').is_file():
-        return False
+    marker = folder/'installation.json'
     try:
-        receipt = json.loads((folder / 'installation.json').read_text(encoding='utf-8'))
+        if not marker.is_file() or marker.is_symlink() or marker.stat().st_size>1024*1024:
+            return {}
+        receipt = json.loads(marker.read_text(encoding='utf-8'))
         if receipt.get('voice_id') != voice['id'] or receipt.get('commit') != voice['commit']:
-            return False
-        for item in voice['files']:
+            return {}
+        for item in (voice_models.members(voice) if receipt.get('local_pair') else voice['files']):
             path = folder / item['name']
             if not _verified_file(path, item, full_hash):
-                return False
-        return True
-    except (OSError, ValueError, TypeError):
-        return False
+                return {}
+        return receipt
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+def _verify_voice(voice, full_hash=False):
+    return bool(_verified_receipt(voice, full_hash))
 
 def _run_owned(command, cancellation=None, timeout=300, environment=None, expect_json=True):
     """At most one provider subprocess. Kill only the child we created."""
@@ -245,10 +257,32 @@ def voice_catalog(refresh=False):
     except importlib.metadata.PackageNotFoundError:
         version = None
     for item in _manifest()['voices']:
-        installed = _verify_voice(item)
+        folder = _voice_path(item['id'])
+        if not folder.exists() and folder.with_name(item['id']+'.previous').is_dir():
+            try:
+                with _change_voice(item['id']):
+                    pass  # The writer lock recovers an interrupted activation.
+            except (OSError,ValueError):
+                pass
+        receipt = _verified_receipt(item, refresh)
+        intact = bool(receipt)
+        tested = receipt.get('runtime_tested') == version and bool(version) and bool(receipt.get('verified_utc'))
+        if intact and not tested and piper_available and not _work_lock.locked():
+            try:
+                # Upgrade verified legacy downloads in place without redownloading.
+                verify_voice(item['id'])
+                receipt = json.loads((folder/'installation.json').read_bytes())
+                tested = True
+            except (OSError, ValueError):
+                pass
+        installed = intact and tested and piper_available
         partial_bytes = _staged_bytes(item)
-        voices.append({key:item[key] for key in ('id','provider','name','language','quality','license','license_url','sample_rate')} | {
-            'managed':True,'installed':installed,'removable':_voice_path(item['id']).exists() or partial_bytes>0,
+        voices.append({key:value for key,value in item.items() if key != 'files'} | {
+            'managed':True,'installed':installed,'removable':folder.exists() or partial_bytes>0,
+            'runtime_tested':tested, 'network_required':False, 'offline':True,
+            'needs_repair':folder.exists() and not installed, 'last_verified':receipt.get('verified_utc'),
+            'checksum':next(f['sha256'] for f in item['files'] if f['name'].endswith('.onnx')),
+            'storage_bytes':sum(p.stat().st_size for p in folder.glob('*') if p.is_file() and not p.is_symlink()),
             'partial_bytes':partial_bytes,
             'download_bytes':sum(f['bytes'] for f in item['files']),
             'integrity_basis':'PINNED_SHA256' if installed else 'NOT_VERIFIED',
@@ -259,7 +293,8 @@ def voice_catalog(refresh=False):
     providers.append({'id':'piper','available':piper_available,'version':version,'managed':True,'device':'CPU'})
     providers.append({'id':'espeak-ng','available':espeak['available'],'managed':False,'version':espeak.get('version'),'installation_kind':'BUNDLED_RUNTIME'})
     return {'status':'OK','providers':providers,'voices':voices,'errors':native.get('errors',[])+espeak.get('errors',[]),
-        'default':{'provider':'piper','voice':'ro_RO-mihai-medium'},
+        'default':next(({'provider':v['provider'],'voice':v['id']} for v in voices
+                        if v['installed'] and v.get('runtime_available',True)),None),
         'limits':{'max_text_characters':MAX_TEXT,'speed_min':.5,'speed_max':2,'provider_processes':1},
         'windows_voice_management':'WINDOWS_SETTINGS_ONLY','audible_listening_verified':False}
 
@@ -269,25 +304,101 @@ def _change_voice(voice_id):
         raise AudioError('AUDIO_BUSY')
     try:
         with pack_transfer.exclusive(_folder('voice-downloads'), voice_id):
+            _recover_voice(voice_id)
             yield
     finally:
         _work_lock.release()
 
-def install_voice(voice_id, progress=None, cancellation=None):
+def _probe(voice, folder, cancellation=None):
+    """Test load, phonemization and non-silent PCM before activating any model."""
+    voice_models.check_config(folder, voice)
+    if importlib.util.find_spec('piper') is None:
+        raise AudioError('PIPER_UNAVAILABLE')
+    with tempfile.TemporaryDirectory(dir=_folder('audio-jobs')) as tmp:
+        job = pathlib.Path(tmp) / 'probe.json'
+        output = job.with_suffix('.wav')
+        job.write_text(json.dumps({
+            'model_path':str(folder/(voice['id']+'.onnx')),
+            'config_path':str(folder/(voice['id']+'.onnx.json')),
+            'voice':voice['id'], 'speed':1,
+            'text':voice_models.SAMPLES[canonical_language(voice['language'])],
+            'output_path':str(output)
+        }), encoding='utf-8')
+        command = [sys.executable,'--tts-worker'] if getattr(sys,'frozen',False) else [sys.executable,'-m','studio.piper_worker']
+        _run_owned([*command,str(job)],cancellation=cancellation,timeout=90)
+        if _wav_info(output)['sample_rate'] != voice['sample_rate']:
+            raise AudioError('VOICE_CONFIG_MISMATCH')
+    return importlib.metadata.version('piper-tts')
+
+
+def _verify_stage(voice, stage, cancellation=None, local_pair=False):
+    version = _probe(voice, stage, cancellation)
+    receipt = {'voice_id':voice['id'],'provider':'piper','commit':voice['commit'],
+               'installed_utc':_utc(), 'verified_utc':_utc(), 'runtime_tested':version,
+               'files':voice_models.members(voice) if local_pair else voice['files'],
+               'local_pair':local_pair, 'license':voice['license'],'license_url':voice['license_url'],
+               'all_sha256_verified':True}
+    marker = stage / 'installation.json'
+    tmp = stage / ('receipt-' + uuid.uuid4().hex)
+    try:
+        tmp.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+        tmp.replace(marker)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _activate(voice, stage, cancellation, local_pair=False):
+    ident = voice['id']
+    target = _voice_path(ident)
+    _verify_stage(voice, stage, cancellation, local_pair)
+    _check_cancel(cancellation)
+    backup = target.with_name(ident+'.previous')
+    replaced = False
+    if target.exists():
+        permitted = {f['name'] for f in voice['files']} | {'installation.json'}
+        if any(p.name not in permitted or not p.is_file() or p.is_symlink() for p in target.iterdir()):
+            raise AudioError('UNEXPECTED_VOICE_FILES')
+        if backup.exists():
+            raise AudioError('VOICE_RECOVERY_PENDING')
+        target.rename(backup)
+        replaced = True
+    try:
+        stage.rename(target)
+    except BaseException:
+        if replaced and backup.exists() and not target.exists():
+            backup.rename(target)
+        raise
+    if replaced:
+        shutil.rmtree(backup)
+
+
+def import_voice(inputs, expected=None, progress=None, cancellation=None):
+    with tempfile.TemporaryDirectory(dir=_folder('voice-downloads')) as temp:
+        stage = pathlib.Path(temp) / 'pair'
+        stage.mkdir()
+        voice = voice_models.stage_import(inputs, stage, expected, cancellation, progress)
+        with _change_voice(voice['id']):
+            _activate(voice, stage, cancellation, True)
+        return {'status':'INSTALLED_AND_VERIFIED','voice_id':voice['id'],'verified':True}
+
+
+def install_voice(voice_id, progress=None, cancellation=None, *, repair=False):
     voice = _voice(voice_id)
     with _change_voice(voice_id):
         _check_cancel(cancellation)
         target = _voice_path(voice_id)
-        if target.exists():
+        if target.exists() and not repair:
             if _verify_voice(voice, full_hash=True):
+                _verify_stage(voice, target, cancellation, json.loads((target/'installation.json').read_bytes()).get('local_pair',False))
                 return {'status':'ALREADY_INSTALLED','voice_id':voice_id,'verified':True}
-            raise AudioError('VOICE_PRESENT_BUT_INVALID', 'Remove the managed voice before reinstalling it.')
+            raise AudioError('VOICE_PRESENT_BUT_INVALID')
         stage = _staging(voice)
         stage.mkdir(exist_ok=True)
         allowed = {item['name'] for item in voice['files']} | {'installation.json'}
         if any(path.name not in allowed or path.is_symlink() or not path.is_file() for path in stage.iterdir()):
             raise AudioError('UNEXPECTED_VOICE_FILES')
         total = sum(item['bytes'] for item in voice['files'])
+        voice_models.check_space(stage, total-_staged_bytes(voice))
         completed = 0
         for item in voice['files']:
             _check_cancel(cancellation)
@@ -295,14 +406,8 @@ def install_voice(voice_id, progress=None, cancellation=None):
                              lambda count: _emit(progress, phase='download', voice_id=voice_id,
                                                  downloaded_bytes=completed+count, total_bytes=total))
             completed += item['bytes']
-        config = json.loads((stage / (voice_id+'.onnx.json')).read_text(encoding='utf-8'))
-        if config.get('audio',{}).get('sample_rate') != voice['sample_rate']:
-            raise AudioError('VOICE_CONFIG_MISMATCH')
-        receipt = {'voice_id':voice_id,'provider':'piper','commit':voice['commit'],'installed_utc':_utc(),
-            'files':voice['files'],'license':voice['license'],'license_url':voice['license_url'],'all_sha256_verified':True}
-        (stage / 'installation.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding='utf-8')
-        _check_cancel(cancellation)
-        stage.rename(target)
+        _emit(progress,phase='verify',voice_id=voice_id,downloaded_bytes=total,total_bytes=total)
+        _activate(voice, stage, cancellation)
         _emit(progress,phase='complete',voice_id=voice_id,downloaded_bytes=total,total_bytes=total)
         return {'status':'INSTALLED_AND_VERIFIED','voice_id':voice_id,'verified':True,'bytes':total,'commit':voice['commit']}
 
@@ -324,9 +429,13 @@ def _download_member(voice, item, stage, cancellation, progress):
             raise AudioError('CANCELLED') from exc
         raise AudioError('VOICE_DOWNLOAD_INTEGRITY_FAILED', str(exc)) from exc
 
-def verify_voice(voice_id):
-    if not _verify_voice(_voice(voice_id), full_hash=True):
-        raise AudioError('VOICE_NOT_INSTALLED_OR_CORRUPT')
+def verify_voice(voice_id, cancellation=None):
+    voice = _voice(voice_id)
+    with _change_voice(voice_id):
+        if not _verify_voice(voice, full_hash=True):
+            raise AudioError('VOICE_NOT_INSTALLED_OR_CORRUPT')
+        target = _voice_path(voice_id)
+        _verify_stage(voice, target, cancellation, json.loads((target/'installation.json').read_bytes()).get('local_pair',False))
     return {'status':'VERIFIED','verified':True,'voice_id':voice_id}
 
 def remove_voice(voice_id):
@@ -466,9 +575,14 @@ def synthesize(request, cancellation=None, progress=None):
                 raise AudioError('VOICE_NOT_AVAILABLE')
             command = _native_command('synthesize')
             environment = {'FBR_SPEECH_ACTION':'synthesize','FBR_SPEECH_REQUEST':str(job)}
+        expected = canonical_language(request.get('expected_language') or request.get('language'))
+        actual = canonical_language(voice.get('language'))
+        if expected and actual != expected:
+            raise AudioError('VOICE_LANGUAGE_MISMATCH')
+        payload['text'] = voice_models.speech_text(text, actual)
         with job.open('x',encoding='utf-8') as stream:
             if provider == 'espeak-ng':
-                stream.write(text)
+                stream.write(payload['text'])
             else:
                 json.dump(payload,stream,ensure_ascii=False)
         _emit(progress,phase='synthesis',provider=provider,voice_id=voice_id)

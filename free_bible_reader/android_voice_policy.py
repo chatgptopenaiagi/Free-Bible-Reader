@@ -8,7 +8,8 @@ class SpeechError(ValueError):
 
 def canonical_language(value):
     code=str(value or '').replace('_','-').casefold().split('-')[0]
-    return {'ron':'ro','rum':'ro','eng':'en','deu':'de','ger':'de'}.get(code,code)
+    return {'ron':'ro','rum':'ro','eng':'en','deu':'de','ger':'de','fra':'fr','fre':'fr','ita':'it','spa':'es','ces':'cs','cze':'cs',
+            'rus':'ru','ukr':'uk','lat':'la','heb':'he','ell':'el'}.get(code,code)
 
 def candidates(payload, catalog):
     """At most three installed same-language candidates; never English for RO."""
@@ -16,6 +17,8 @@ def candidates(payload, catalog):
     if mode not in {'selected','piper','android-native','auto'}:
         raise SpeechError('INVALID_SPEECH_MODE')
     voices=[v for v in catalog.get('voices',[]) if v.get('installed') and v.get('runtime_available') is not False]
+    if payload.get('offline_only'):
+        voices=[v for v in voices if v.get('provider')!='android-native' or v.get('network_required') is False]
     known_requested=next((v for v in catalog.get('voices',[]) if v.get('provider')==payload.get('provider') and v.get('id')==payload.get('voice')),None)
     requested=next((v for v in voices if v.get('provider')==payload.get('provider') and v.get('id')==payload.get('voice')),None)
     # Older stored Android IDs identify a voice only in the explicitly selected
@@ -43,7 +46,7 @@ def candidates(payload, catalog):
         add(voice)
     elif mode=='android-native':
         system=[v for v in same if v['provider']=='android-native' and (not engine or v.get('engine_package')==engine)]
-        add(selected if selected in system else next((v for v in system if v.get('network_required') is False),system[0] if system else None))
+        add(selected if selected in system else next((v for v in system if v.get('network_required') is False),None))
     else:
         add(selected)
         # An explicit missing preferred voice is a real failed request, not a
@@ -51,14 +54,14 @@ def candidates(payload, catalog):
         # The native provider validates its ID and reports failure before fallback.
         preferred=payload.get('voice')
         known_wrong=known_requested and canonical_language(known_requested.get('language'))!=expected
-        if not result and not known_wrong and payload.get('provider') in {'piper','espeak-ng','android-native'} and isinstance(preferred,str) and 0<len(preferred)<=2048 and '\0' not in preferred:
+        if not result and not known_wrong and payload.get('provider') in {'piper','espeak-ng'} and isinstance(preferred,str) and 0<len(preferred)<=2048 and '\0' not in preferred:
             add({**(known_requested or {}),'provider':payload['provider'],'id':preferred,'name':(known_requested or {}).get('name',preferred),'language':expected,'engine_package':engine})
         if not result:add(next((v for v in same if v['provider']=='piper'),None))
-        system=[v for v in same if v['provider']=='android-native']
+        system=[v for v in same if v['provider']=='android-native' and v.get('network_required') is False]
         system.sort(key=lambda v:(v.get('network_required') is not False,v.get('engine_package')!='com.freebiblereader.voice.ro',bool(engine) and v.get('engine_package')!=engine))
         add(system[0] if system else None)
         add(next((v for v in same if v['provider']=='espeak-ng'),None))
-        if not result:add(next(iter(same),None))
+        # A network or unclassified system voice needs an explicit choice.
     if not result:
         raise SpeechError('NO_ROMANIAN_VOICE' if expected=='ro' else 'NO_COMPATIBLE_VOICE','No installed compatible voice was found. Open Android speech settings or install the Romanian voice add-on, then refresh voices.')
     return result, expected

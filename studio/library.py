@@ -34,11 +34,24 @@ CREATE TRIGGER IF NOT EXISTS VerseInsert AFTER INSERT ON Verse BEGIN INSERT INTO
 CREATE TRIGGER IF NOT EXISTS VerseDelete AFTER DELETE ON Verse BEGIN INSERT INTO PersonalSearch(PersonalSearch,rowid,text) VALUES('delete',old.id,old.text); END;
 '''
 
+def _initialize(c):
+    base, optional = SCHEMA.split('CREATE VIRTUAL TABLE', 1)
+    c.executescript(base)
+    try:
+        c.executescript('CREATE VIRTUAL TABLE' + optional)
+    except sqlite3.OperationalError as error:
+        if 'no such module: fts5' not in str(error):
+            raise
+        # A plain SQLite runtime can still import and use the read-only scanner.
+        return False
+    return True
+
+
 def connect(write=False):
     p=library_path()
     if write:
         p.parent.mkdir(parents=True,exist_ok=True)
-        c=sqlite3.connect(p,timeout=30); c.execute('PRAGMA foreign_keys=ON');c.executescript(SCHEMA)
+        c=sqlite3.connect(p,timeout=30); c.execute('PRAGMA foreign_keys=ON');_initialize(c)
     else:
         if not p.exists(): return None
         c=sqlite3.connect(p.as_uri()+'?mode=ro',uri=True,timeout=5);c.execute('PRAGMA query_only=ON')
@@ -277,6 +290,8 @@ def jobs():
 
 def rebuild_search_index():
     with _WRITE_LOCK,contextlib.closing(connect(True)) as c,c:
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE name='PersonalSearch'").fetchone():
+            return {'status':'SCAN_ONLY','indexed_rows':0,'scope':'personal library'}
         c.execute("INSERT INTO PersonalSearch(PersonalSearch) VALUES('rebuild')")
         c.execute("INSERT INTO PersonalSearch(PersonalSearch) VALUES('integrity-check')")
         count=c.execute('SELECT COUNT(*) FROM Verse').fetchone()[0]
@@ -320,7 +335,7 @@ def export_edition(edition,confirmed=False):
         with contextlib.closing(open_readonly(source)) as src,contextlib.closing(sqlite3.connect(dest)) as dst,dst:
             src.execute('BEGIN')
             e=dict(src.execute('SELECT * FROM Edition WHERE id=?',(edition,)).fetchone());meta=json.loads(e['metadata_json']);meta['export']={'selected_edition_only':True,'source_origin':origin,'created_utc':_now(),'text_policy':'Original Unicode and source-record/native labels preserved; no redistribution permission inferred'}
-            dst.executescript(SCHEMA)
+            _initialize(dst)
             dst.execute('INSERT INTO Edition VALUES(?,?,?,?,?,?,?)',(e['id'],e['name'],e['language'],e['source'],e['license'],json.dumps(meta,ensure_ascii=False),'ready'))
             for b in src.execute('SELECT * FROM Book WHERE edition=? ORDER BY sort_order',(edition,)):dst.execute('INSERT INTO Book VALUES(?,?,?,?,?)',tuple(b[k] for k in ('edition','id','name','sort_order','chapters_json')))
             columns={r['name'] for r in src.execute('PRAGMA table_info(Verse)')};order='sort_order' if 'sort_order' in columns else 'rowid';count=0

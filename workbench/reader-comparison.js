@@ -11,6 +11,7 @@ export function createReaderComparison({translator:t,api,getSelection,getEdition
     const generation=++token;host.replaceChildren();
     await Promise.all(getEditions().filter(e=>chosen.has(e.id)).map(async edition=>{
       const card=node('article',null,'comparison-edition'),body=node('p',t.t('common.loading'),'scripture');
+      if(edition.metadata?.export_allowed===false)card.dataset.restricted='true';
       card.append(node('h3',edition.name),body);host.append(card);
       try{
         const query=new URLSearchParams({edition:edition.id,book:coordinate.book,chapter:coordinate.chapter});

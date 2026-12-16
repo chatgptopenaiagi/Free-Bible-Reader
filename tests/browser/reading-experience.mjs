@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const expectedVersion=process.env.EXPECTED_READER_VERSION||'0.3.5';
+const expectedVersion=process.env.EXPECTED_READER_VERSION||'0.4.3';
 if(!process.env.READER_URL)throw new Error('READER_URL must identify an already-running runtime.');
 const base=new URL(process.env.READER_URL);
 if(base.protocol!=='http:'||!['127.0.0.1','localhost'].includes(base.hostname)||base.username||base.password)throw new Error('Only unauthenticated loopback test targets are accepted.');

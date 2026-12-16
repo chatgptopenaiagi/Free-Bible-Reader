@@ -4,13 +4,21 @@ import tempfile
 import wave
 import zipfile
 
-from studio import library
+from studio import library, voice_models
+from .android_voice_policy import canonical_language
 from studio.paths import data_root
 
 def create(payload, invoke):
     edition = payload["edition"]
     library.check_export_allowed(edition)
-    books = {b["id"]:b for b in library.catalog(edition)["books"]}
+    model = next((v for v in voice_models.manifest()["voices"] if v["id"] == payload.get("voice")), None)
+    if not model or model.get("noncommercial"):
+        raise ValueError("AUDIOBOOK_VOICE_UNAVAILABLE")
+    catalog = library.catalog(edition)
+    current = next(e for e in catalog["editions"] if e["id"] == edition)
+    if canonical_language(model["language"]) != canonical_language(current["language"]):
+        raise ValueError("VOICE_LANGUAGE_MISMATCH")
+    books = {b["id"]:b for b in catalog["books"]}
     selection = payload.get("passages")
     if not isinstance(selection,list) or not selection:
         raise ValueError("Select passages first")
@@ -26,7 +34,7 @@ def create(payload, invoke):
                     records = library.chapter(edition,book["id"],chapter)["verses"]
                     for verse in records:
                         if verse["text"].strip() and (not verses or str(verse["number"]) in verses):
-                            stream.write(verse["text"]+"\n")
+                            stream.write(voice_models.speech_text(verse["text"], current["language"])+"\n")
         if not source.stat().st_size:
             raise ValueError("No readable verses in selection")
         return invoke("reader.audio",dict(action="create",voice=payload["voice"],speed=payload.get("speed",1),source=str(source),edition=edition))

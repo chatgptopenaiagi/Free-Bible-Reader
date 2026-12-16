@@ -23,6 +23,15 @@ def _bundled_chapter(edition='web',book='John',chapter=1):
     with contextlib.closing(connect()) as db:verses=[{'number':r['verse'],'reference':f"{book}.{chapter}.{r['verse']}",'text':r['text'],'text_sha256':r['text_sha256']} for r in db.execute('SELECT verse,text,text_sha256 FROM Verse WHERE edition=? AND book=? AND chapter=? ORDER BY verse',(edition,book,chapter))]
     return {'status':'VALID_RESULT','edition':next(e for e in c['editions'] if e['id']==edition),'book':b,'chapter':chapter,'verses':verses,'previous':previous,'next':next_}
 def search(query,edition='web',book=None,limit=25,offset=0):
+    try:
+        return _quick_search(query,edition,book,limit,offset)
+    except sqlite3.OperationalError as error:
+        if not any(reason in str(error).lower() for reason in ('no such module', 'no such table: versesearch', 'no such function: bm25')):
+            raise
+        from studio.search import search as installed_search
+        return installed_search(query,edition=edition,book=book,mode='auto',diacritics='folded',limit=limit,offset=offset)
+
+def _quick_search(query,edition,book,limit,offset):
     if edition not in ('web','bsb'):
         from studio import library
         path, origin = library.locate(edition)

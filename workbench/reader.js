@@ -43,7 +43,12 @@ export function createReader({translator:t,preferences=null,onSelect=()=>{},onEx
   }
   function renderLibrary(){
     if(!catalog)return;const filter=$('library-filter').value.toLocaleLowerCase(t.language),container=$('library-books');container.replaceChildren();
-    catalog.books.forEach((book,index)=>{if($('testament-filter').value && book.testament!==$('testament-filter').value)return;if(filter&&!`${labelBook(book)} ${book.name} ${book.id}`.toLocaleLowerCase(t.language).includes(filter))return;
+    const group=$('testament-filter'),coverage=new Set(catalog.books.map(book=>book.testament));
+    for(const choice of group.options){
+      choice.disabled=choice.hidden=!!choice.value&&!coverage.has(choice.value);
+    }
+    if(!coverage.has(group.value))group.value='';
+    catalog.books.forEach((book,index)=>{if(group.value && book.testament!==group.value)return;if(filter&&!`${labelBook(book)} ${book.name} ${book.id}`.toLocaleLowerCase(t.language).includes(filter))return;
       if(!filter && book.testament!==catalog.books[index-1]?.testament)container.append(el('h3',t.t(({OT:'reader.oldTestament',NT:'reader.newTestament',DC:'reader.deuterocanon'})[book.testament]||'reader.libraryHeading'),'library-group'));
       const button=el('button',labelBook(book),'library-book');button.type='button';button.dataset.book=book.id;button.setAttribute('aria-current',String(book.id===$('reader-book').value));
       button.addEventListener('click',()=>{chooseBook(book.id);document.dispatchEvent(new CustomEvent('reader-library-select'));});container.append(button);

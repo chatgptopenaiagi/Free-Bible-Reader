@@ -19,6 +19,7 @@ import wave
 _server = None
 _thread = None
 _speech_lock = threading.Lock()
+_speech_stopping = threading.Event()
 _narration_paused = threading.Event()
 _speech_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix='fbr-native-speech')
 
@@ -89,6 +90,8 @@ def _native_play(target,volume,cancellation,progress,voice,info):
             if _narration_paused.is_set():
                 deadline+=now-last
                 if value.get('state') not in {'paused','completed','error'}:_invoke('playback.pause')
+            elif value.get('state')=='paused':
+                deadline+=now-last
             last=now
             state=value.get('state')
             progress(phase='paused' if _narration_paused.is_set() else state,provider=voice['provider'],voice_name=voice.get('name'),playback_id=ident,position_ms=value.get('position_ms',0),duration_ms=value.get('duration_ms',0))
@@ -103,6 +106,26 @@ def _native_play(target,volume,cancellation,progress,voice,info):
         except Exception:pass
         raise
 
+def _piper_timeout(text, speed):
+    # A translated or low-power CPU can take over 90 s to render a multi-sentence
+    # sample. Keep the watchdog bounded and continue polling cancellation at 150 ms.
+    return min(420, max(90, 60 + len(text)/speed))
+
+
+def _claim_speech(cancellation, progress):
+    if _speech_lock.acquire(blocking=False):
+        return
+    if _speech_stopping.is_set():
+        progress(phase='preparing')
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if cancellation.is_set():
+                raise SpeechError('SPEECH_CANCELLED')
+            if _speech_lock.acquire(timeout=.15):
+                return
+    raise SpeechError('AUDIO_BUSY')
+
+
 def _synthesize(payload,cancellation,progress,narration=False):
     from studio.paths import data_root
     if not isinstance(payload.get('text'),str) or not 0<len(payload['text'].strip())<=6000 or '\0' in payload['text']:
@@ -110,13 +133,16 @@ def _synthesize(payload,cancellation,progress,narration=False):
     speed=payload.get('speed',1);volume=payload.get('volume',1)
     if isinstance(speed,bool) or not isinstance(speed,(int,float)) or not .5<=speed<=2:raise SpeechError('INVALID_SPEED')
     if isinstance(volume,bool) or not isinstance(volume,(int,float)) or not 0<=volume<=1:raise SpeechError('INVALID_VOLUME')
-    if not _speech_lock.acquire(blocking=False):raise SpeechError('AUDIO_BUSY')
     folder=data_root()/'audio';folder.mkdir(exist_ok=True);ident=uuid.uuid4().hex
     future=None;temporary=None;target=folder/(ident+'.wav');attempts=[]
-    generation_deadline=time.monotonic()+180
+    _claim_speech(cancellation,progress)
+    budget=_piper_timeout(payload['text'], speed)
+    generation_deadline=time.monotonic()+budget+90
     try:
         progress(phase='discovering-voices')
         options,expected=candidates(payload,_invoke('speech.catalog'))
+        from studio.voice_models import speech_text
+        payload = dict(payload, text=speech_text(payload['text'], expected))
         retained=0
         for index,file in enumerate(sorted(folder.glob('*.wav'),key=lambda p:p.stat().st_mtime,reverse=True)):
             retained+=file.stat().st_size
@@ -131,7 +157,7 @@ def _synthesize(payload,cancellation,progress,narration=False):
             progress(phase='synthesizing' if number==1 else 'recovering',attempt=number,max_attempts=len(options),provider=voice['provider'],voice_name=voice.get('name'))
             try:
                 future=_speech_pool.submit(_invoke,'speech.synthesize',request)
-                deadline=min(generation_deadline,time.monotonic()+90)
+                deadline=min(generation_deadline,time.monotonic()+(budget if voice['provider']=='piper' else 90))
                 while True:
                     try:
                         native=future.result(timeout=.15);break
@@ -161,40 +187,76 @@ def _synthesize(payload,cancellation,progress,narration=False):
     finally:
         if future is not None and not future.done():
             unfinished=temporary
+            _speech_stopping.set()
             def settled(_):
-                if unfinished is not None:unfinished.unlink(missing_ok=True)
-                _speech_lock.release()
+                try:
+                    if unfinished is not None:unfinished.unlink(missing_ok=True)
+                finally:
+                    _speech_stopping.clear()
+                    _speech_lock.release()
             future.add_done_callback(settled)
         else:
-            if temporary is not None:temporary.unlink(missing_ok=True)
-            _speech_lock.release()
+            try:
+                if temporary is not None:temporary.unlink(missing_ok=True)
+            finally:
+                _speech_lock.release()
 
 def _voice_operation(action, voice, event=None, progress=None):
-    from studio import pack_transfer
+    import tempfile
+    from studio import pack_transfer, voice_models
     from studio.paths import data_root
     with pack_transfer.exclusive(data_root() / 'voice-locks', voice):
-        if action != 'install':
+        if action not in ('install','repair'):
             return _invoke('reader.audio', {'action': action, 'voice': voice})
         spec = _invoke('reader.audio', {'action': 'descriptor', 'voice': voice})
         directory = Path(spec['directory'])
         record = spec['record']
+        directory.mkdir(parents=True, exist_ok=True)
         total = sum(record[k]['bytes'] for k in ('config', 'model'))
+        files = [record[k] for k in ('config', 'model')]
+        if action == 'install' and all((directory / f['path']).is_file() for f in files):
+            try:
+                return _invoke('reader.audio', {'action': 'verify', 'voice': voice})
+            except SpeechError:
+                pass
+        partials = [directory / (f['path'] + '.part') for f in files]
+        staged = sum(min(p.stat().st_size, f['bytes']) for f, p in zip(files, partials) if p.is_file())
+        voice_models.check_space(directory, total - staged)
         done = 0
-        for kind in ('config', 'model'):
-            file = record[kind]
-            target = directory / file['path']
-            partial = target.with_name(target.name + '.part')
-            valid = False
-            if target.is_file() and target.stat().st_size == file['bytes']:
-                with target.open('rb') as stream:
-                    valid = hashlib.file_digest(stream, 'sha256').hexdigest() == file['sha256']
-            if not valid:
-                pack_transfer.fetch({**file, 'download_url': file['url']}, partial, event,
-                    lambda downloaded_bytes, **_: progress(downloaded_bytes=done + downloaded_bytes, total_bytes=total))
-                partial.replace(target)
+        for file, partial in zip(files, partials):
+            pack_transfer.fetch({**file, 'download_url': file['url']}, partial, event,
+                lambda downloaded_bytes, **_: progress(downloaded_bytes=done + downloaded_bytes, total_bytes=total))
             done += file['bytes']
             progress(downloaded_bytes=done, total_bytes=total)
-        return _invoke('reader.audio', {'action': 'activate', 'voice': voice})
+        if event.is_set():
+            raise SpeechError('CANCELLED')
+        with tempfile.TemporaryDirectory(dir=data_root()) as tmp:
+            stage = Path(tmp)/'pair'
+            stage.mkdir()
+            try:
+                for file, partial in zip(files, partials):
+                    partial.rename(stage / file['path'])
+                voice_models.check_config(stage, record | {'language':record['language']['family']})
+                progress(phase='verify', downloaded_bytes=done, total_bytes=total)
+                return _invoke('reader.audio', {'action':'activate', 'voice':voice, 'stage':str(stage)})
+            finally:
+                for file, partial in zip(files, partials):
+                    if (stage / file['path']).exists():
+                        (stage / file['path']).rename(partial)
+
+
+def _import_voice(payload, event, progress):
+    import tempfile
+    from studio import api, pack_transfer, voice_models
+    from studio.paths import data_root
+    with api.voice_uploads(payload) as inputs, tempfile.TemporaryDirectory(dir=data_root()) as tmp:
+        stage = Path(tmp)/'pair'
+        stage.mkdir()
+        model = voice_models.stage_import(inputs, stage, payload.get('voice'), event, progress)
+        with pack_transfer.exclusive(data_root()/'voice-locks', model['id']):
+            if event.is_set():
+                raise SpeechError('CANCELLED')
+            return _invoke('reader.audio', {'action':'activate','voice':model['id'],'stage':str(stage)})
 
 
 def _platform(method, path, payload):
@@ -210,16 +272,25 @@ def _platform(method, path, payload):
             return android_books.export(payload,_invoke)
         if method=='POST' and path in ('/api/studio/audiobooks/pause','/api/studio/audiobooks/resume'):
             return _invoke('reader.audio',{'action':path.rsplit('/',1)[1],'id':int(payload['id'])})
-        if method=='POST' and path in ('/api/studio/voice/install','/api/studio/voice/verify'):
+        if method=='POST' and path=='/api/studio/voice/pick':
+            picked = _invoke('picker.open', {'voice': True})
+            if picked.get('cancelled'):
+                return {'cancelled': True}
+            return api.register_voice_upload(picked['path'],picked['filename'])
+        if method=='POST' and path=='/api/studio/voice/import':
+            return jobs.submit('voice-import',lambda event,progress:_import_voice(payload,event,progress))
+        if method=='POST' and path in ('/api/studio/voice/install','/api/studio/voice/verify','/api/studio/voice/repair'):
             action = path.rsplit('/',1)[1]
             return jobs.submit('voice-'+action,lambda event,progress:_voice_operation(action,payload['voice'],event,progress))
-        if method=='POST' and path in ('/api/studio/voice/remove','/api/studio/voice/import'):
+        if method=='POST' and path=='/api/studio/voice/remove':
+            if payload.get('confirmed') is not True:
+                raise ValueError('CONFIRMATION_REQUIRED')
             return _voice_operation(path.rsplit('/',1)[1],payload['voice'])
     if method == 'GET' and path == '/api/studio/capabilities':
         return {'native_dialogs':True,'native_share':True,'platform':'android','variant':_server.product_variant,
                 'sql_server':False,'personal_data_separate':True,'version':getattr(_server,'product_version','0.3.1-beta.1'),'upload_limit_bytes':256*1024*1024}
     if method == 'GET' and path == '/api/studio/voices':
-        return _invoke('speech.catalog')
+        return _invoke('speech.catalog',{'refresh':payload.get('refresh',[''])[0]=='true'})
     if method == 'GET' and path == '/api/studio/audio/file':
         ident = payload.get('id', [''])[0]
         if len(ident) != 32 or any(char not in '0123456789abcdef' for char in ident):

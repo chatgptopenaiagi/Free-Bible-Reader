@@ -1,4 +1,6 @@
 /** Android's persistent, verse-sourced audiobook queue. */
+import {canonicalSpeechLanguage,ready} from './voice-catalog.js';
+
 export function addAudiobooks(c, reader, selected, audio) {
   const panel=c.dialog('audio.audiobooks',{id:'audiobook-dialog',wide:true});
   const scope=c.field('audio.scope','select'), voice=c.field('audio.voice','select');
@@ -60,18 +62,21 @@ export function addAudiobooks(c, reader, selected, audio) {
   let timer;
   async function poll(){if(!panel.element.open)return;try{await refresh();}catch(e){status.textContent=e.message;}if(panel.element.open)timer=setTimeout(poll,1600);}
   panel.onClose(()=>clearTimeout(timer));
-  panel.body.append(scope.label,books.label,voice.label,speed.label,generate,status,jobs);
+  panel.body.append(c.text('p','audio.bookNotice','notice'),scope.label,books.label,voice.label,speed.label,generate,status,jobs);
   const open=async()=>{
     c.options(scope.input,['selection','chapter','book','collection'].map(s=>[s,c.t(s==='collection'?'audio.collection':'audio.scope.'+s)]),'chapter');
     const list=reader.getCatalog().books;
     c.options(books.input,list.map(b=>[b.id,b.name]),reader.getCurrent().book);updateScope();
     const catalog=await c.request('voices');
-    const installed=catalog.voices.filter(v=>v.provider==='piper' && v.installed);
-    c.options(voice.input,installed.map(v=>[v.id,v.name]),installed.find(v=>v.language===reader.getCurrent().edition.language)?.id??installed[0]?.id);
-    generate.disabled=!voice.input.value;status.textContent=generate.disabled?c.t('audio.installFirst'):'';
+    const lang=canonicalSpeechLanguage(reader.getCurrent().edition.language);
+    const installed=catalog.voices.filter(v=>v.provider==='piper'&&ready(v)&&canonicalSpeechLanguage(v.language)===lang&&!v.noncommercial);
+    c.options(voice.input,installed.map(v=>[v.id,v.name]),installed.find(v=>v.id===audio.getState().voice)?.id??installed[0]?.id);
+    const restricted=reader.getCatalog().editions.find(e=>e.id===reader.getCurrent().edition.id)?.metadata?.export_allowed===false;
+    generate.disabled=restricted||!voice.input.value;status.textContent=restricted?c.t('audio.bookRestricted'):generate.disabled?c.t('audio.bookMatching'):'';
     panel.open();poll();
   };
   const nav=c.node('div',null,'reader-audio-actions');
   nav.append(c.button('audio.playback',()=>audio.openPlayback()),c.button('audio.voices',()=>audio.openVoices()),c.button('audio.audiobooks',open));
-  document.getElementById('reader-navigation').after(nav);
+  const tools=document.querySelector('.mobile-study-tools');
+  if(tools)tools.append(nav);else document.getElementById('reader-navigation').after(nav);
 }

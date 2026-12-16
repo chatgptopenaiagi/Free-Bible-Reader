@@ -1,7 +1,7 @@
 """FREE BIBLE READER: local-only desktop launcher and portable HTTP application."""
 from __future__ import annotations
 import argparse,contextlib,json,os,pathlib,socket,sys,threading,time,urllib.parse,urllib.request,webbrowser
-VERSION='0.3.5'
+VERSION='0.4.3'
 _PROFILE_DIRECTORY=None
 ROOT=pathlib.Path(getattr(sys,'_MEIPASS',pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0,str(ROOT))
@@ -49,7 +49,7 @@ def native_window(server,open_reader):
     row=ttk.Frame(window);row.pack(pady=7);label=ttk.Label(row);label.pack(side='left',padx=5)
     choice=ttk.Combobox(row,textvariable=language,values=['en','ro','de'],state='readonly',width=6);choice.pack(side='left')
     buttons=ttk.Frame(window);buttons.pack(pady=12)
-    opening=ttk.Button(buttons,command=lambda:open_reader());opening.pack(side='left',padx=6)
+    opening=ttk.Button(buttons,command=lambda:open_reader(language.get()));opening.pack(side='left',padx=6)
     def stop():window.destroy()
     closing=ttk.Button(buttons,command=stop);closing.pack(side='left',padx=6)
     note=tk.Label(window,font=('Segoe UI',9),bg='#f4f1e8',fg='#56686c');note.pack()

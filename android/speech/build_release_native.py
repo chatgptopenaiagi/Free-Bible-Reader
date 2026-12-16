@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SUPPORT = ROOT / "build-support/android-speech"
 BASE_SHA = "e60d87e2400fc58a7c9bdcc76ee4b5ec950235b6cea450323266e29c16c35cff"
 BASE_PREFIX = "upstream/piper-kotlin/"
+RC_SHA = "d79a5f1f9a939b8806ecd0efb73669f23e4d81fa27159ed66d773960e5b09f69"
+RC_PREFIX = "build-support/android-speech/piper-kotlin/"
 ABIS = ("arm64-v8a", "x86_64")
 NDK = "30.0.16248370"
 CMAKE = "4.1.2"
@@ -49,13 +51,14 @@ def upstream_file(name):
 
 
 def unpack_base(path):
-    if sha(path) != BASE_SHA:
+    prefix = {BASE_SHA: BASE_PREFIX, RC_SHA: RC_PREFIX}.get(sha(path))
+    if not prefix:
         raise ValueError("Unexpected upstream source archive fingerprint")
     with zipfile.ZipFile(path) as archive:
         for record in archive.infolist():
-            if not record.filename.startswith(BASE_PREFIX) or record.is_dir():
+            if not record.filename.startswith(prefix) or record.is_dir():
                 continue
-            name = record.filename[len(BASE_PREFIX):]
+            name = record.filename[len(prefix):]
             if upstream_file(name):
                 dest = SUPPORT / "piper-kotlin" / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +124,7 @@ def build(sdk, base=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, help="Pinned 0.3.0 Android Speech Sources.zip")
+    parser.add_argument("--base", type=Path, help="Pinned 0.3.0 or 0.4.2-rc.1 Android speech source ZIP")
     parser.add_argument("--sdk", type=Path, default=os.environ.get("ANDROID_HOME"), required=not os.environ.get("ANDROID_HOME"))
     args = parser.parse_args()
     build(args.sdk, args.base)

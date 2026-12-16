@@ -22,6 +22,28 @@ from free_bible_reader.android_voice_policy import SpeechError, candidates
 from studio import paths
 
 
+class SpeechTimingTests(unittest.TestCase):
+    def test_long_form_native_speech_has_a_finite_length_aware_deadline(self):
+        self.assertEqual(runtime._piper_timeout('Short',1),90)
+        self.assertGreater(runtime._piper_timeout('Și lumina luminează în întuneric. '*8,1.75),180)
+        self.assertEqual(runtime._piper_timeout('x'*6000,.5),420)
+
+    def test_pending_worker_wait_is_cancellable_and_does_not_steal_the_lock(self):
+        event=threading.Event()
+        event.set()
+        lock=threading.Lock()
+        stopping=threading.Event()
+        stopping.set()
+        with patch_runtime_lock(lock,stopping):
+            with lock, self.assertRaisesRegex(SpeechError,'SPEECH_CANCELLED'):
+                runtime._claim_speech(event,lambda **p:None)
+            self.assertFalse(lock.locked())
+
+
+def patch_runtime_lock(lock, stopping):
+    return mock.patch.multiple(runtime, _speech_lock=lock, _speech_stopping=stopping)
+
+
 def pcm_file(path, *, silent=False):
     target=Path(path);target.parent.mkdir(parents=True,exist_ok=True)
     with wave.open(str(target),'wb') as output:

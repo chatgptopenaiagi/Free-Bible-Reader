@@ -1,5 +1,6 @@
 """Bind the Windows release to its pinned rights-cleared research archive."""
 import argparse,datetime,hashlib,json,pathlib
+from package_desktop_speech import verify as verify_speech
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def sha(path):
     with path.open('rb') as source:return hashlib.file_digest(source,'sha256').hexdigest()
@@ -20,8 +21,8 @@ def main():
     installer_hash=sha(installer)
     speech=json.loads((ROOT/'licenses/TTS-SOURCES.json').read_text(encoding='utf-8-sig'))['release_source_bundle']
     speech_file=folder/speech['name']
-    if not speech_file.is_file() or speech_file.stat().st_size!=speech['bytes'] or sha(speech_file)!=speech['sha256']:
-        raise ValueError('Verified speech corresponding-source release asset is required')
+    verify_speech(speech_file)
+    speech.update(bytes=speech_file.stat().st_size,sha256=sha(speech_file))
     result={'application_version':version,'created_utc':datetime.datetime.now(datetime.UTC).isoformat(),'installer':{'name':installer.name,'bytes':installer.stat().st_size,'sha256':installer_hash},'speech_corresponding_source':{'name':speech_file.name,'bytes':speech['bytes'],'sha256':speech['sha256']},'research_data':data,'research_archive_verified':True,'verified_local_research_files':observed,'data_manifest_modified':False,'publication_performed':False}
     folder.mkdir(parents=True,exist_ok=True)
     with manifest_path.open('x',encoding='utf-8') as target:json.dump(result,target,indent=2)

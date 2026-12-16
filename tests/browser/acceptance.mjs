@@ -8,7 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const expectedVersion=process.env.EXPECTED_READER_VERSION||'0.3.5';
+const expectedVersion=process.env.EXPECTED_READER_VERSION||'0.4.3';
 const runId='acceptance-'+new Date().toISOString().replace(/[-:.]/g,'')+'-'+crypto.randomUUID().slice(0,8);
 if(!process.env.READER_URL)throw new Error('READER_URL is required. Point it at the actual runtime being tested.');
 const url=new URL(process.env.READER_URL);

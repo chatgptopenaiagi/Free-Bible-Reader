@@ -18,9 +18,14 @@ const research=createResearch({translator:t,preferences:prefs,onInspect:inspect}
 const reader=createReader({translator:t,preferences:prefs,onSelect:inspect,onExplore:selection=>{layout.setMode('dual');let notice=$('research-source-notice');if(!notice){notice=el('p',undefined,'notice');notice.id='research-source-notice';notice.dataset.i18n='reader.researchCoordinateNotice';$('query-form').before(notice);}notice.textContent=t.t('reader.researchCoordinateNotice');research.open(selection.reference);}});
 function localize(){t.localize(document);document.title=globalThis.FBRPlatform?.variant==='ultimate'?'FREE BIBLE READER ULTIMATE':'FREE BIBLE READER';if(globalThis.FBRPlatform?.variant==='ultimate')document.querySelector('.brand strong').textContent=document.title;if(inspected)$('inspector-context').textContent=t.t('inspector.sourceData');renderSettings();layout.render();}
 t.subscribe(localize);
+const quick = $('quick-language');
+quick.parentElement.hidden = false;
+const syncLanguage = () => { quick.value = prefs.get().interfaceLanguage; };
+syncLanguage();
+t.subscribe(syncLanguage);
+quick.addEventListener('change', () => prefs.set({interfaceLanguage: quick.value}));
 if (['complete', 'standard'].includes(globalThis.FBRPlatform?.variant)) {
   document.body.classList.add('scripture-mobile');
-  const quick = $('quick-language');
   const more = document.createElement('details');
   const summary = document.createElement('summary');
   summary.dataset.i18n = 'reader.studyTools';
@@ -28,13 +33,6 @@ if (['complete', 'standard'].includes(globalThis.FBRPlatform?.variant)) {
   more.className = 'mobile-study-tools';
   more.append(summary, $('scripture-library'), $('scripture-navigation'));
   $('reader-navigation').after(more);
-  quick.parentElement.hidden = false;
-  const syncLanguage = () => { quick.value = prefs.get().interfaceLanguage; };
-  syncLanguage();
-  t.subscribe(syncLanguage);
-  quick.addEventListener('change', () => {
-    prefs.set({interfaceLanguage: quick.value});
-  });
 }
 
 function syncSidebar(){const mobile=isMobile(),focused=document.body.dataset.readingFocus==='true'&&prefs.get().workspaceLayout==='reading',visible=!focused&&(mobile?mobileSidebarOpen:prefs.get().panelVisibility.sidebar!==false);document.body.dataset.sidebar=String(visible);$('sidebar-toggle').setAttribute('aria-expanded',String(visible));$('main-workspace').inert=mobile&&visible;document.querySelector('.app-header').inert=mobile&&visible;$('sidebar-backdrop').hidden=!visible||!mobile;$('library-sidebar').inert=!visible;$('library-sidebar').setAttribute('aria-hidden',String(!visible));if(mobile&&visible){$('library-sidebar').setAttribute('role','dialog');$('library-sidebar').setAttribute('aria-modal','true');}else{$('library-sidebar').removeAttribute('role');$('library-sidebar').removeAttribute('aria-modal');}}

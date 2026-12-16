@@ -1,6 +1,6 @@
 """Build the portable public distribution from explicitly allowed resources.
 
-Run in the FBR-004 worktree's isolated build environment. Never gathers private
+Run in the worktree's isolated build environment. Never gathers private
 profiles, original BIBLIA corpus files, executables, models or arbitrary folders.
 """
 from __future__ import annotations
@@ -26,12 +26,25 @@ def prepare():
     if ASSETS.is_symlink() or ASSETS.resolve() != ROOT / "free_bible_reader/assets":
         raise ValueError("UNSAFE_PACKAGE_ASSET_DIRECTORY")
     files = set()
-    for name in DATABASES:
-        path = ROOT / "data" / name
-        if not path.is_file():
-            raise FileNotFoundError("Required public database: " + str(path))
+    inputs = json.loads((ROOT / "data/build-inputs.json").read_bytes())["inputs"]
+    pins = {item["path"]: item for item in inputs if item["path"] in {"data/" + n for n in DATABASES}}
+    packs = json.loads((ROOT / "scriptures/android-packs.json").read_bytes())
+    for item in packs:
+        relative = item.get("bundled_file", "")
+        if relative.startswith("data/packs/"):
+            if relative not in {f"data/packs/{tier}/{item['id']}.sqlite" for tier in ("standard", "extended")}:
+                raise ValueError("Invalid public edition path")
+            pins[relative] = item
+    if len(pins) != 24:
+        raise ValueError("Expected 6 reader/research databases and 18 edition packs")
+    for relative, pin in pins.items():
+        path = ROOT / relative
+        if not path.is_file() or path.stat().st_size != pin["bytes"] or sha256(path) != pin["sha256"]:
+            raise ValueError("Missing or altered public database: " + relative)
         files.add(path)
-    files.update(p for p in (ROOT / "data").iterdir() if p.suffix in {".json", ".gz"} and p.is_file())
+    for name in ("build-inputs.json", "research-release.json", "romanian-manifest.json",
+                 "reader-source.jsonl.gz", "romanian-source.jsonl.gz"):
+        files.add(ROOT / "data" / name)
     for relative, suffixes in (("workbench", {".html", ".js", ".css", ".svg", ".json"}),
             ("ui-core", {".js", ".css", ".svg", ".json"}),
             ("parser", {".js", ".mjs", ".json", ".txt", ".md"}),
@@ -60,8 +73,8 @@ def prepare():
             shutil.copyfile(source, target)
         manifest.append({"path": relative.as_posix(), "bytes": source.stat().st_size, "sha256": source_hash})
     summary = {"schema_version": 1, "scope": "PUBLIC_ALLOWLIST_ONLY", "private_corpus_included": False,
-               "native_runtime_included": False, "database_count": len(DATABASES),
-               "database_bytes": sum((ROOT / "data" / n).stat().st_size for n in DATABASES), "assets": manifest}
+               "native_runtime_included": False, "database_count": len(pins),
+               "database_bytes": sum(item["bytes"] for item in pins.values()), "assets": manifest}
     (ASSETS / "PUBLIC-ASSET-MANIFEST.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
@@ -73,7 +86,8 @@ def main():
     result = prepare()
     print(json.dumps({k: v for k, v in result.items() if k != "assets"}, indent=2), flush=True)
     if not args.prepare_only:
-        subprocess.run([sys.executable, "-m", "build", "--no-isolation"], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps",
+                        "--no-index", "--wheel-dir", "dist", "."], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

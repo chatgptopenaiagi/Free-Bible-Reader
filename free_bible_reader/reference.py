@@ -113,6 +113,14 @@ def _aliases(language):
     return result
 
 
+def book_alias(name):
+    """Resolve a multilingual book name without imposing a versification."""
+    key = _key(name)
+    if key == "psalmul":
+        return "Ps"
+    return next((_aliases(lang)[key] for lang in ("en", "ro", "de") if key in _aliases(lang)), None)
+
+
 def parse_reference(reference, language="en"):
     answer = {"status": "UNRECOGNIZED", "input": reference, "language": language, "normalized": [], "osis": "",
               "reference_system": "openbibleinfo-kjv", "parser_version": "fbr-strict-1",

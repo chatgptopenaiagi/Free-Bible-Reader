@@ -332,6 +332,18 @@ def update_item(item_id, patch, expected_revision=None):
     return get_item(item_id)
 
 
+def clear_search_history(confirmed=False):
+    """Delete only search entries. Reading history and saved queries are separate."""
+    if confirmed is not True:
+        raise WorkspaceError("CONFIRMATION_REQUIRED", "Confirm clearing search history.")
+    with _connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        records = db.execute("SELECT id,data_json FROM WorkspaceItem WHERE type='history'")
+        ids = [(row[0],) for row in records if json.loads(row[1] or '{}').get('kind') == 'search']
+        db.executemany("DELETE FROM WorkspaceItem WHERE id=? AND type='history'", ids)
+        return {"removed": len(ids)}
+
+
 def delete_item(item_id, expected_revision=None):
     item_id = _id(item_id)
     with _connect() as db:

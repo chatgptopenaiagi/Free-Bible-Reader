@@ -67,7 +67,7 @@ final class NativeAudioPlayer {
         if(focusHeld)return true;if(manager==null)return false;
         AudioAttributes attributes=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
         focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attributes).setAcceptsDelayedFocusGain(false).setOnAudioFocusChangeListener(change->{
-            if(change==AudioManager.AUDIOFOCUS_LOSS){resumeOnGain=false;playRequested=false;pauseCurrent();abandonFocus();}
+            if(change==AudioManager.AUDIOFOCUS_LOSS){resumeOnGain=false;playRequested=false;pauseCurrent();abandonFocus();PlaybackService.lostRoute();}
             else if(change==AudioManager.AUDIOFOCUS_LOSS_TRANSIENT||change==AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK){resumeOnGain=state.equals("playing");pauseCurrent();}
             else if(change==AudioManager.AUDIOFOCUS_GAIN&&resumeOnGain){resumeOnGain=false;if(playRequested)beginPlaying();}
         },MAIN).build();

@@ -1,5 +1,6 @@
 """Local studio routes. Filesystem capabilities originate in native picks/uploads."""
 from __future__ import annotations
+import contextlib
 import dataclasses
 import hashlib
 import pathlib
@@ -18,6 +19,7 @@ class FileResult:
     attachment: bool = True
 
 _sources = {}
+_voice_uploads = {}
 _source_lock = threading.RLock()
 NOT_HANDLED = object()
 _platform = None
@@ -39,12 +41,47 @@ def register_source(path):
     native.protect(path)
     return {'source_handle':ident, 'filename':path.name, 'bytes':path.stat().st_size}
 
-def upload(stream, length, filename):
+def register_voice_upload(target, filename):
+    target = pathlib.Path(target)
+    if target.resolve().parent != (data_root()/'staging').resolve() or target.is_symlink():
+        raise ValueError('UNSAFE_VOICE_PATH')
+    if not 0 < target.stat().st_size <= 256 * 1024 * 1024 or not filename.lower().endswith(('.zip','.onnx','.onnx.json')):
+        target.unlink(missing_ok=True)
+        raise ValueError('VOICE_PAIR_REQUIRED')
+    ident = uuid.uuid4().hex
+    with _source_lock:
+        while len(_voice_uploads) >= 6:
+            _voice_uploads.pop(next(iter(_voice_uploads)))[1].unlink(missing_ok=True)
+        _voice_uploads[ident] = (pathlib.PurePath(filename).name, target)
+    return {'handle':ident, 'filename':pathlib.PurePath(filename).name}
+
+
+@contextlib.contextmanager
+def voice_uploads(payload):
+    handles = payload.get('handles')
+    if payload.get('confirmed') is not True:
+        raise ValueError('CONFIRMATION_REQUIRED')
+    if not isinstance(handles, list) or not 1 <= len(handles) <= 2 or not all(isinstance(h,str) for h in handles):
+        raise ValueError('VOICE_PAIR_REQUIRED')
+    with _source_lock:
+        if len(set(handles)) != len(handles) or not all(h in _voice_uploads for h in handles):
+            raise ValueError('VOICE_PAIR_REQUIRED')
+        inputs = [_voice_uploads.pop(h) for h in handles]
+    try:
+        yield inputs
+    finally:
+        for _, file in inputs:
+            file.unlink(missing_ok=True)
+
+
+def upload(stream, length, filename, *, voice=False):
     if not 0 < length <= 256*1024*1024:
         raise ValueError('UPLOAD_LIMIT_256_MIB_USE_NATIVE_PICKER_FOR_LARGER_DATABASES')
     suffix = pathlib.PurePath(filename).suffix.lower()
-    if suffix not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson','.xml','.sfm','.usfm','.pdf'}:
+    if not voice and suffix not in {'.sqlite','.sqlite3','.db','.db3','.sql','.zip','.csv','.json','.jsonl','.ndjson','.xml','.sfm','.usfm','.pdf'}:
         raise ValueError('UNSUPPORTED_SOURCE_FILE')
+    if voice and not filename.lower().endswith(('.onnx','.onnx.json','.zip')):
+        raise ValueError('VOICE_PAIR_REQUIRED')
     folder = data_root()/'staging'
     folder.mkdir(exist_ok=True)
     target = folder/(uuid.uuid4().hex+suffix)
@@ -59,6 +96,8 @@ def upload(stream, length, filename):
                 output.write(chunk)
                 digest.update(chunk)
                 remaining -= len(chunk)
+        if voice:
+            return register_voice_upload(target, filename)
         return dict(register_source(target), filename=pathlib.PurePath(filename).name, sha256=digest.hexdigest())
     except Exception:
         target.unlink(missing_ok=True)
@@ -89,7 +128,7 @@ def get(path, q):
         return edition_packs.catalogue()
     if path == '/api/studio/capabilities':
         import os
-        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.3.3'}
+        return {'native_dialogs':native.available(), 'platform':os.name, 'native_share':False, 'sql_server':os.name=='nt', 'personal_data_separate':True, 'upload_limit_bytes':256*1024*1024, 'version':'0.4.3'}
     if path == '/api/studio/voices':
         from . import audio
         return audio.voice_catalog(refresh=one('refresh') == 'true')
@@ -157,12 +196,21 @@ def post(path, p):
             raise ValueError('WINDOWS_SETTINGS_UNAVAILABLE')
         os.startfile('ms-settings:speech')
         return {'opened':'Windows Speech settings','voice_installation_not_asserted':True}
-    if path == '/api/studio/voice/install':
+    if path == '/api/studio/voice/discard':
+        with voice_uploads(p):
+            return {'status':'DISCARDED'}
+    if path == '/api/studio/voice/import':
         from . import audio
-        return jobs.submit('voice-install',lambda event,progress:audio.install_voice(p['voice'],cancellation=event,progress=lambda info:progress(**info)))
+        def import_voice(event, progress):
+            with voice_uploads(p) as inputs:
+                return audio.import_voice(inputs, p.get('voice'), progress, event)
+        return jobs.submit('voice-import', import_voice)
+    if path in ('/api/studio/voice/install','/api/studio/voice/repair'):
+        from . import audio
+        return jobs.submit('voice-install',lambda event,progress:audio.install_voice(p['voice'],cancellation=event,progress=lambda info:progress(**info),repair=path.endswith('/repair')))
     if path == '/api/studio/voice/verify':
         from . import audio
-        return jobs.submit('voice-verify',lambda event,progress:audio.verify_voice(p['voice']))
+        return jobs.submit('voice-verify',lambda event,progress:audio.verify_voice(p['voice'],event))
     if path == '/api/studio/voice/remove':
         from . import audio
         if p.get('confirmed') is not True:raise ValueError('CONFIRMATION_REQUIRED')
@@ -172,8 +220,13 @@ def post(path, p):
         return jobs.submit('speech',lambda event,progress:_audio_result(audio.synthesize(p,cancellation=event,progress=lambda info:progress(**info))))
     if path == '/api/studio/search':
         from . import search
-        options={key:p[key] for key in ('query','edition','books','testament','mode','diacritics','limit','offset') if key in p}
-        return jobs.submit('search',lambda event,progress:search.search(**options,cancel_event=event))
+        options = search.request_options(p)
+        return jobs.submit('search', lambda event, progress: search.search(
+            **options, cancel_event=event, progress=progress, timeout=120, max_scan_rows=10_000_000))
+    if path == '/api/studio/search/index':
+        from . import search_index
+        return jobs.submit('search-index', lambda event, progress: search_index.manage(
+            p.get('action', 'status'), p.get('edition', 'all'), event=event, progress=progress))
     if path == '/api/studio/library/pdf/import':
         from . import pdf_library
         return pdf_library.add(p['inspection_id'],p['name'])
@@ -240,6 +293,9 @@ def post(path, p):
             result=sqlserver.stage_sqlserver(**options,cancel_event=event,progress=lambda info:progress(**info))
             return dict(result,**register_source(result['path']))
         return jobs.submit('sqlserver-stage',stage)
+    if path == '/api/studio/search/clear-history':
+        from . import workspace
+        return workspace.clear_search_history(p.get('confirmed'))
     if path == '/api/studio/workspace/create':
         from . import workspace
         return workspace.create_item(p)
