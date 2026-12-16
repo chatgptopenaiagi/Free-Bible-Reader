@@ -1,136 +1,60 @@
-# Free Bible Reader
+# Free Bible Reader 0.4.3
+**Multilingual Voice and Scripture Search Edition**
 
-## ANDROID DOWNLOAD
+| Windows 10/11 x64 | Android 8+ | Windows without setup | All files |
+| --- | --- | --- | --- |
+| [**Download Windows EXE**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-windows-x64-setup.exe) | [**Download Android APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-android-universal.apk) | [**Download Windows portable**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-windows-x64-portable.zip) | [**Download complete package**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-complete.zip) |
 
-**Complete Audio** includes the full Scripture library and offline Romanian, German and English neural narration. Tap a link on your Android phone to download the APK directly.
+[ARM64 phones](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-android-arm64-v8a.apk) · [Linux x86_64](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-linux-x86_64.tar.gz) · [Manuals](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-documentation.zip) · [Source](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/Free-Bible-Reader-0.4.3-source.zip) · [SHA-256](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.3/SHA256SUMS.txt) · [Release notes and all downloads](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.4.3)
 
-| Download | Size | Included offline |
-| --- | ---: | --- |
-| [**DOWNLOAD COMPLETE AUDIO BIBLE APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete-audio.apk) | 372.60 MiB (390,704,211 bytes) | 22 Bible editions in 12 languages · Mihai, Thorsten and Lessac |
-| [**DOWNLOAD COMPLETE APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-complete.apk) | 205.73 MiB (215,720,264 bytes) | 22 Bible editions in 12 languages · install voices individually |
-| [**DOWNLOAD STANDARD APK**](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/Free-Bible-Reader-0.4.0-android-standard.apk) | 124.06 MiB (130,083,079 bytes) | Six Bible editions in three languages · install more editions and voices individually |
+Read, search and listen offline with **21 Bible editions in 12 languages**. No account is required. Choose one download for your device. The complete package contains the same apps, source and guides. It does not include personal Bibles or trained narration voices. Windows binaries are unsigned. The APKs use the same Android development certificate as the previous rights-cleared release. Verify your download before opening it.
 
-**Optional voice packs.** Download a ZIP for offline import in Voice Manager.
+[Install on Windows](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALLATION.md) · [Install on Android](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALL-ANDROID.md) · [Linux and Python](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/MULTIPLATFORM.md) · [Help in three languages](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/TROUBLESHOOTING.md)
 
-[DOWNLOAD ROMANIAN VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/ro_RO-mihai-medium.zip) · 55.58 MiB | [DOWNLOAD GERMAN VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/de_DE-thorsten-medium.zip) · 55.60 MiB | [DOWNLOAD ENGLISH VOICE](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.4.0-beta.2/en_US-lessac-medium.zip) · 55.70 MiB
+## Română
 
-[BROWSE ADDITIONAL VOICES](docs/VOICE-CATALOG.md) · [BROWSE BIBLE TRANSLATIONS](docs/TRANSLATIONS.md) · [ANDROID INSTALLATION GUIDE](docs/INSTALL-ANDROID.md)
+1. Alege **Română** și **Biblia Liberă**, un proiect de traducere a Noului Testament.
+2. Deschide **Centrul vocilor** și caută **Romania**, apoi **Mihai**. Apasă **Ascultă mostra**. La prima folosire, confirmă descărcarea. Alege **Setează ca voce implicită**.
+3. Scrie **Imparatia lui Dumnezeu** în **Caută în Biblie**. Cu diacriticele ignorate, vei găsi **64 de versete** în această ediție. Apasă **Ascultă toate rezultatele**. Poți continua fără internet.
 
-Android 8.0+ (API 26), **arm64-v8a** or **x86_64**. This 0.4.0 testing prerelease uses the beta.1 development certificate. Complete and Complete Audio update each other in place. The three priority voices passed offline playback on an x86_64 emulator and through Android’s ARM64 translation layer. Physical-device testing is pending. [Release, screenshots and checksums](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.4.0-beta.2) · [Anonymous APK download verification](docs/ANDROID-PUBLIC-DOWNLOADS.json)
+[Instalare pe calculator](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALLATION.md#română) · [Instalare pe telefon](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALL-ANDROID.md#română) · [Voci românești](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/ROMANIAN-VOICES.md) · [Căutare](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/SCRIPTURE-SEARCH.md#română)
 
-## Windows downloads
+## English
 
-Read **22 offline Bible editions in 12 Scripture languages** with the Complete Library for Windows. Standard includes six editions. Both support English, Romanian and German interfaces, large book and chapter selectors, full-screen reading, local narration, personal notes and parallel comparison.
+Choose a translation, book and chapter. In **Voice Center**, type a country, language or speaker name. Play a sample and set a default for that language. Use the magnifying glass or **Ctrl+F** to search. Try **John 3:16**, a quoted phrase or **faith AND hope** in the World English Bible. Choose **Listen to all results** to follow the highlighted text. **Compare** opens other translations. Bookmarks, highlights, notes and reading positions stay local.
 
-[Complete Windows installer](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-windows-x64-setup.exe) · [Complete portable ZIP](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/download/v0.3.3/Free-Bible-Reader-0.3.3-complete-windows-x64-portable.zip) · [Standard downloads and checksums](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3) · [Installation](docs/INSTALLATION.md)
+## Deutsch
 
-## Read in Romanian
+Wähle **Deutsch** und **Luther 1912**. Suche im **Stimmenzentrum** nach **Deutsch** oder **Thorsten**. Wähle **Hörprobe abspielen** und nach dem Download **Als Standard festlegen**. Gib **Johannes 3,16** oder **Glaube AND Hoffnung** in die Suche ein. Mit **Alle Treffer anhören** liest die App die gefundenen Stellen vor. Die installierte Bibel und die Offline-Stimme funktionieren auch im Flugmodus.
 
-Choose **Instalează Dumitru Cornilescu 1924 de la CrossWire** in the main reader. This installs the Latin-script **SBIR 2014 revision of the 1924 translation**, with 66 books, 1,189 chapters and 31,102 verses. CrossWire provides the module directly. After the first download it opens offline in the same Windows profile. **Biblia Liberă**, a public-domain draft New Testament, is ready to read with either distribution.
+[Windows](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALLATION.md#deutsch) · [Android](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/INSTALL-ANDROID.md#deutsch) · [Stimmenzentrum](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/VOICE-CENTER.md#deutsch) · [Bibelsuchmaschine](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/SCRIPTURE-SEARCH.md#deutsch)
 
-![Romanian edition shelf](screenshots/v0.3.3/library.png)
+![Free Bible Reader on Windows showing matching Romanian verses and playback controls](https://raw.githubusercontent.com/chatgptopenaiagi/Free-Bible-Reader/v0.4.3/docs/screenshots/windows-search-ro.png)
 
-## Find a passage
+| Android phone · Voice Center | Android phone · Scripture search |
+| --- | --- |
+| ![Romanian voices on Android](https://raw.githubusercontent.com/chatgptopenaiagi/Free-Bible-Reader/v0.4.3/docs/screenshots/android-voice-center-ro.png) | ![Romanian results on Android](https://raw.githubusercontent.com/chatgptopenaiagi/Free-Bible-Reader/v0.4.3/docs/screenshots/android-results-ro.png) |
 
-Open **Bible library** to see names, languages, years, counts and coverage. **Choose a book** shows every book in that edition. Filter Old Testament, New Testament or additional books. Use the chapter selector, verse numbers, or enter a localized reference such as **Ioan 3:16** in the Romanian interface. Changing editions preserves compatible coordinates.
+## Library and personal editions
 
-![Romanian Cornilescu book selector](screenshots/v0.3.3/cornilescu-books.png)
+The included library features Biblia Liberă, Luther 1912, the American Standard Version, the World English Bible and the Berean Standard Bible. [Translation coverage and rights](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/TRANSLATIONS.md) · [Library and imports](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/LIBRARY-GUIDE.md)
 
-Use **Compare chapter** or select a verse and choose **Compare**. Open the edition selector within the comparison to choose columns. Each edition retains its own numbering. **Import Bible** previews structured data and adds PDFs to a separate bookshelf.
+### Install additional modules from CrossWire
 
-![Parallel chapter comparison](screenshots/v0.3.3/parallel.png)
+Cornilescu SBIR 2014 is a personal download. Free Bible Reader does not bundle it. Check each module’s license before installing it and follow its terms. [CrossWire SWORD module library](https://www.crosswire.org/sword/modules/) · [Bible texts](https://www.crosswire.org/sword/modules/ModDisp.jsp?modType=Bibles)
 
-Complete contains 1,308 edition-book entries, 23,315 chapters and 614,052 nonempty native verse records. The catalog records numbering gaps and the scope of NT-only, Hebrew Bible and Septuagint collections. [Translation catalog](docs/TRANSLATIONS.md) · [Machine-readable manifest](docs/library-manifest.json) · [Import formats](docs/LIBRARY-GUIDE.md)
+- **Romanian modules.** Look for `RomCor` in the Romanian list, or filter by **Romanian** (`ro`) in your SWORD reader’s Install Manager. [Cornilescu SBIR 2014 (RomCor 2.1) and license](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=RomCor) · [Romanian Bible texts](https://www.crosswire.org/sword/modules/ModDisp.jsp?modType=Bibles#lang_ro)
+- **In Free Bible Reader.** While online, choose **Install Cornilescu · SBIR 2014 from CrossWire**. After installation, choose **Read Cornilescu · SBIR 2014** to read offline. For other editions, use **Import Bible** with a file you have permission to import, such as OSIS XML or USFM. The importer does not open arbitrary SWORD module ZIPs.
+- **In a SWORD reader.** Use the Install Manager in Xiphos, AndBible, BibleTime or Ezra. Select CrossWire, choose a Romanian or German edition, and install it. For manual installation, extract the module ZIP into that reader’s SWORD module directory, preserving the `mods.d` and `modules` folders, then restart that reader. [CrossWire installation guide](https://www.crosswire.org/sword/modules/moduleinstall.jsp)
 
-## Listen offline
+## Search, speech and research
 
-The permanent player reads selections, verses, chapters or a bounded book queue. Pause, stop, previous/next verse, speed, volume and spoken-reference preferences are under **Audio**.
+- [Scripture Search Engine](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/SCRIPTURE-SEARCH.md) · [Worked examples](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/SEARCH-EXAMPLES.md) · [Biblical concordance](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/BIBLICAL-CONCORDANCE.md)
+- [Voice Center](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/VOICE-CENTER.md) · [Romanian voices](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/ROMANIAN-VOICES.md) · [Install or import a voice](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/VOICE-INSTALLATION.md) · [Android playback](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/ANDROID-AUDIO.md)
+- [Verification](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/VERIFICATION.md) · [Build report](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/BUILD-REPORT.md) · [Search measurements](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/SEARCH-ENGINE-VERIFICATION.md) · [Voice compatibility](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/VOICE-COMPATIBILITY.md)
 
-- **Windows voices:** discover SAPI and Windows.Media voices actually installed on the computer. Missing Romanian Andrei is not advertised as installed.
-- **Piper:** install the pinned Romanian **Mihai**, English **Joe** or German **Thorsten** model through **Audio → Voice Manager**. Each model needs an initial download of about 63 MB. Subsequent narration is local.
-- **eSpeak NG:** the included lightweight fallback provides Romanian and other engine languages without a neural-model download.
+## Development
 
-No paid cloud API or account is required. Voice models are optional private data. Digital synthesis and browser playback were verified; physical speaker listening remains a separate check. [Provider availability and controls](docs/AUDIO-GUIDE.md).
+Use the [0.4.3 source tree](https://github.com/chatgptopenaiagi/Free-Bible-Reader/tree/v0.4.3) to reproduce this release. The rights-cleared line has a separate history. Older branches can differ in Scripture coverage, versioning and audio controls. [Build guide](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/DEVELOPMENT.md) · [Android build](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/docs/ANDROID-BUILD.md) · [Third-party notices](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/v0.4.3/THIRD-PARTY-NOTICES.md)
 
-## Study selected text
-
-Select a phrase and right-click, or use **Shift+F10**, to read, search, compare, open cross-references, copy with its source, highlight, add a note, save to a collection or export. Source edition and selection boundaries remain attached to research items.
-
-Advanced Search supports edition/book/testament filters, phrase/word/prefix/Boolean modes, and explicit exact-versus-folded diacritics. Save searches, history and selected results locally. Large scans have explicit budgets and report partial results honestly.
-
-The three research engines provide graphical arcs, a weighted directed graph and translation-specific phrase references. KJV/BSB compatibility is explicit. WEB, Romanian and personal editions do not silently inherit those mappings. A cross-reference records a source's link, not theological equivalence.
-
-## Bring your own library
-
-**Import Bible** offers guided inspection, column mapping, preview and confirmed import for supported SQLite, CSV, JSON/JSONL, restricted SQL dumps, VPL/Zefania/verse-container OSIS XML, USFM and ZIP containers. The Windows-authenticated SQL Server connector reads an explicitly selected database without changing it. HTTPS downloads stage files first; import still requires confirmation.
-
-The BIBLIA adapter can search source version records and import one selected edition without copying an entire multi-gigabyte corpus. Arbitrary schemas require mapping. SQL scripts and archived programs are never executed as operating-system commands. Native ranges, suffixes and nonnumeric chapter labels retain their source identity.
-
-Personal originals, annotations, corrected copies, collections, exports and voices live separately under `%LOCALAPPDATA%\FreeBibleReader\studio`. They are not included in public releases. Corrections remain distinct from original Scripture snapshots. [Formats and limits](docs/LIBRARY-GUIDE.md).
-
-## Documents and appearance
-
-Export selections, verses, chapter(s), selected search results, comparisons, collections or notes to **editable DOCX** or **selectable PDF**, using Windows Save As or a browser download. Set paper, margins, typography, title, header/footer, page numbers and optional notes. PDF embeds licensed DejaVu fonts with verified Romanian diacritics.
-
-Light, dark, system, sepia, high contrast and custom themes, separate reading/interface fonts and scales, reading width, spacing and flexible panels remain available. Phone/tablet viewport checks are browser emulation, not native mobile certification.
-
-## Install and update
-
-Download the setup EXE and checksum from the [v0.3.3 release](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.3). End users need a Windows browser, not Python, Node.js or SQL Server. The package is unsigned; verify its published checksum without disabling security protections.
-
-The launcher opens the local reader and companion window. **Close application** stops the server; closing only the browser tab leaves it running. The listener binds to `127.0.0.1`. Close the application before upgrading; retain the browser profile and local origin for saved reading/display preferences. Personal library data is outside the installation folder.
-
-Historical [v0.1.1](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.1.1) and [v0.1.0](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.1.0) remain available.
-
-## Source, verification and rights
-
-[Development instructions](docs/DEVELOPMENT.md) describe modular Python/ES modules, pinned build inputs and separate installer checks. Public source contains no personal corpus, notes, credentials or downloaded voice models. Large immutable research inputs are restored from a pinned existing public release.
-
-Our own code retains its [MIT license](LICENSE). Scripture, data and runtimes retain separate terms, including GPL speech components with a corresponding-source release asset. Read [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [speech provenance](licenses/TTS-SOURCES.md) and [document/font notices](licenses/studio-documents-NOTICES.md). The combined distribution is not described as entirely MIT licensed.
-
-[Issues](https://github.com/chatgptopenaiagi/Free-Bible-Reader/issues) · [Release notes](RELEASE-NOTES.md) · [Verification and limits](docs/VERIFICATION.md)
-
-## Romanian voice recovery — Android Ultimate 0.3.1 Beta 1
-
-[Download the repair and Romanian Voice Add-on](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.1-beta.1)
-· [Romanian voice installation guide](docs/ROMANIAN-VOICE-RECOVERY.md)
-
-This focused Android update prevents a saved English voice from being used for
-Romanian Scripture, discovers installed TTS engines explicitly, adds native
-Android playback and provides bounded automatic recovery. A separate small
-**Romanian Voice Add-on** supplies a genuine offline Android TTS service using
-basic eSpeak synthesis. It is independent of Piper and the Bible databases.
-
-The recommended recovery is to install the add-on, update Ultimate, then choose
-**Audio → Voice Manager → Android system TTS** and select the add-on's Romanian
-voice. No global TTS setting change is required. Piper Mihai remains available.
-The update uses the same development signing certificate and application ID as
-the published Ultimate preview; it does not clear personal libraries or settings.
-
-**Physical Vivo V2450 testing was unavailable.** The repair is verified on the
-ARM64 emulator runtime, including actual native playback completion. Digital
-audio tests do not establish that a person heard the phone's loudspeaker.
-This historical preview introduced Android speech recovery.
-
-## Android and Python preview — 0.3.0
-
-The multiplatform prerelease provides two independent, offline Android apps and
-an installable Python package. Current Windows downloads appear at the top of this page.
-
-- **Lite:** a compact, mobile-first reader with English Scripture, the Romanian
-  draft New Testament, book/chapter navigation, search, bookmarks and saved position.
-- **Ultimate:** the larger reading and research studio, with all six public Bible
-  and reference databases, three source-specific research engines, local speech
-  resources, personal libraries and PDF/DOCX documents.
-- **Python:** a pure-Python wheel with the public offline data, a real `fbr` CLI,
-  reading/search/research services and optional document dependencies.
-
-[Multiplatform downloads](https://github.com/chatgptopenaiagi/Free-Bible-Reader/releases/tag/v0.3.0-beta.1)
-· [Installation and limitations](docs/MULTIPLATFORM.md)
-· [Python commands](PYTHON-PACKAGE.md)
-
-Android APKs are **development-signed testing builds**, not Play Store releases.
-Android verification uses an emulator executing ARM64 code through translation;
-it does not establish physical Vivo compatibility. Bundled voice models are
-distinguished from tested synthesis and from audible pronunciation assessment.
-The Romanian edition remains a **draft New Testament, not a complete Bible**.
+[Previous installation and development notes](https://github.com/chatgptopenaiagi/Free-Bible-Reader/blob/36b47689b503983afaaa33fa30557e5657aac7f6/README.md)
