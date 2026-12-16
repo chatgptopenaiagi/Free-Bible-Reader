@@ -21,6 +21,13 @@ await until(()=>$('[data-voice="'+id+'"] button:enabled'),'Mihai by Romania');
 const country=[...document.querySelectorAll('#studio-voice-list article')].map(e=>e.dataset.voice);
 if(!country.includes('ro_RO-raluca-high')||country.some(v=>v==='de_DE-thorsten-medium'))throw Error('Country filter');
 const countryMs=Math.round(performance.now()-start);
+if($('#studio-voice-sort').value!=='installed'||$('#studio-voice-sort').options.length!==10)
+  throw Error('Sort controls failed to load');
+choose('#studio-voice-quality','medium');
+if(!$('[data-voice="'+id+'"]')||$('[data-voice="ro_RO-raluca-high"]'))throw Error('Quality filter');
+choose('#studio-voice-quality','');
+choose('#studio-voice-sort','reverse');
+choose('#studio-voice-sort','installed');
 choose('#studio-voice-filter','Mihai','input');
 if(document.querySelectorAll('#studio-voice-list article').length!==1)throw Error('Mihai filter');
 const install=$('[data-voice-install="'+id+'"]'),progress=[];

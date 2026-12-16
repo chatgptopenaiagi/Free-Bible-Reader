@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {describeVoice,filterVoices,voiceKey,previewText,chooseDefaultVoice,foldLabel} from '../../workbench/studio/voice-catalog.js';
+import {describeVoice,filterVoices,voiceKey,previewText,chooseDefaultVoice,foldLabel,voiceChoices} from '../../workbench/studio/voice-catalog.js';
 import {splitSentences,utteranceParts} from '../../workbench/studio/audio.js';
 
 const manifest=JSON.parse(await fs.readFile(new URL('../../studio/voice_manifest.json',import.meta.url),'utf8'));
@@ -10,6 +10,14 @@ const raw=[...manifest.voices.map(v=>({...v,managed:true,installed:v.name==='Mih
  native('Vienna Test','de_AT'),native('Deutsch','de'),native('Lessac','en_US'),native('Simona','ro'),
  {...native('online','ro-RO'),network_required:true},{...native('test','fr-FR'),gender:'male'}];
 const prefs={favorites:[voiceKey(raw[0])],used:{'android-native|Simona':12}};
+test('Android numeric voice ratings coexist with Piper quality names and remain selectable',()=>{
+ const voices=[...raw,...[500,300,300,100].map(quality=>({...native('rating '+quality,'ro-RO'),quality}))]
+   .map(v=>describeVoice(v,'ro',prefs));
+ const options=voiceChoices(voices,'quality',v=>v.quality,'ro');
+ assert.deepEqual(options.map(([v])=>v),['100','300','500','high','medium']);
+ assert.equal(filterVoices(voices,{quality:'300'}).length,2);
+ assert.ok(filterVoices(voices,{quality:'medium'}).some(v=>v.name==='Mihai'));
+});
 function find(query,filters={},ui='en'){
  return filterVoices(raw.map(v=>describeVoice(v,ui,prefs)),{query,...filters},ui);
 }

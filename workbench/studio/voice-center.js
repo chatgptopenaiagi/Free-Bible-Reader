@@ -1,5 +1,5 @@
 /** Voice Center. Catalogue, file transfer and preview are independent of the reading cursor. */
-import {describeVoice,filterVoices,localName,previewText,voiceKey} from './voice-catalog.js';
+import {describeVoice,filterVoices,localName,previewText,voiceChoices,voiceKey} from './voice-catalog.js';
 
 export function createVoiceCenter(c,host) {
   const {t,node,text,button,field,options,dialog,request,waitJob,language}=c;
@@ -74,7 +74,8 @@ export function createVoiceCenter(c,host) {
   let tab='all',busy=false,controller=null,job=null,custom=false,sampleCode=null,voices=[];
   let lastCatalog=null,lastLanguage=null,refreshing=false,count=36;
   const size=bytes=>new Intl.NumberFormat(language(),{maximumFractionDigits:1}).format(bytes/1048576)+' MiB';
-  const quality=value=>value&&(['low','medium','high'].includes(value)?t('audio.'+value):value);
+  const quality=value=>typeof value==='number'?'Android · '+value:
+    ['low','medium','high'].includes(value)?t('audio.'+value):value;
   const example=code=>{sampleCode=code||host.language();if(!custom)sample.input.value=previewText(sampleCode,language());};
   function clear(){
     tab='all';filter.input.value='';
@@ -91,8 +92,7 @@ export function createVoiceCenter(c,host) {
       const choices=heading?[['',t('audio.'+heading)],...values]:values;
       options(control,choices,choices.some(([v])=>v===control.value)?control.value:change);
     };
-    const unique=(key,label)=>[...new Map(voices.filter(v=>v[key]).map(v=>[String(v[key]),label(v)])).entries()]
-      .sort((a,b)=>a[1].localeCompare(b[1],language()));
+    const unique=(key,label)=>voiceChoices(voices,key,label,language());
     items('country',unique('region',v=>v.country),'country');
     items('language',unique('code',v=>v.languageName),'language');
     items('engine',unique('provider',v=>providerName(v.provider)),'engines');

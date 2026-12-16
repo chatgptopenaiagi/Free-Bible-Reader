@@ -19,5 +19,5 @@ await wait(850);
 const first=$('#studio-voice-list article').dataset.voice;
 const saved=JSON.parse(localStorage.getItem('free-bible-reader.audio.v1')).byLanguage?.ro?.voice;
 const sort=$('#studio-voice-sort').value;
-if(saved==='ro_RO-mihai-medium'&&sort==='installed'&&first!==saved)throw Error('Default hidden '+first);
+if(sort!=='installed'||(saved==='ro_RO-mihai-medium'&&first!==saved))throw Error('Sort or default missing '+sort+' '+first);
 return {first,saved,sort,viewport:[innerWidth,innerHeight],query:$('#studio-voice-filter').value,count:$('#studio-voice-list').childElementCount};

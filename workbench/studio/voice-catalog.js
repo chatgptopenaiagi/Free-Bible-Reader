@@ -88,6 +88,18 @@ function includes(v,term,haystack,ignoreMarks) {
   return haystack.includes(term);
 }
 
+// Android reports numeric Voice.getQuality() scores. Piper reports named
+// tiers. Keep the original value as the filter key and collate labels as text.
+export function voiceChoices(voices,key,label,ui='en') {
+  const choices=new Map();
+  for(const v of voices)if(v[key]!=null && v[key]!==''){
+    const id=String(v[key]);
+    if(!choices.has(id))choices.set(id,String(label(v)??id));
+  }
+  const collator=new Intl.Collator(ui,{numeric:true,sensitivity:'base'});
+  return [...choices].sort((a,b)=>collator.compare(a[1],b[1]));
+}
+
 export function filterVoices(voices,filters={},ui='en') {
   const {tab='all',country,language,engine,quality,gender,offline,installed,favorite,
     ignoreMarks=true,sort='installed',query=''}=filters;
